@@ -7,7 +7,7 @@ use std::time::Instant;
 use winc_core::{Lines, Selection};
 use winc_lsp::{Hover, Markup, MarkupKind, PositionEncoding, Request};
 use winc_preview::image::{self, Pixels};
-use winc_preview::markdown::{Block, IMAGE_MARK, Inline};
+use winc_markdown::{Block, IMAGE_MARK, Inline};
 
 use super::features::{Feature, Lane};
 use super::tip::{TextMap, TipCard};
@@ -744,7 +744,7 @@ pub(super) fn markup_lines(items: &[Markup]) -> Vec<HoverLine> {
         cut |= clipped;
         match &item.kind {
             MarkupKind::Markdown => {
-                let parsed = winc_preview::markdown::parse(value);
+                let parsed = winc_markdown::parse(value);
                 push_blocks(&parsed.blocks, &mut rows);
             }
             MarkupKind::Code(lang) => {

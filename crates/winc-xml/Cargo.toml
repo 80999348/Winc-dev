@@ -1,0 +1,15 @@
+[package]
+name = "winc-xml"
+description = "轻量 XML 词法读取：逐个读出标签和文字，不建立整棵树。"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+memchr.workspace = true
+
+[lints]
+workspace = true

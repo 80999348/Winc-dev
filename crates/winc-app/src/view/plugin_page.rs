@@ -20,7 +20,7 @@ use crate::app::plugins::page_images::ImageId;
 use crate::app::plugins::pages::MediaSource;
 use std::collections::HashMap;
 use std::sync::Arc;
-use winc_typeset::ImageSlot;
+use crate::app::preview::markdown::ImageSlot;
 
 use winc_editor::DocumentId;
 use winc_typeset::{LaidBlock, Memo};

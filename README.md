@@ -180,6 +180,9 @@ cargo xtask bench                   # 测启动、内存、滚动，对照性能
 | `winc-lsp` | 语言服务器协议客户端、服务生命周期与协议类型 |
 | `winc-editor` | 文档、文件树、Git、格式化等编辑器逻辑 |
 | `winc-emoji` | Emoji 元数据与查找表 |
+| `winc-xml` | Lightweight XML tokenizer shared by keymap import, preview, and plugins |
+| `winc-color` | CSS color parsing shared by SVG and Markdown |
+| `winc-markdown` | Markdown parser and document model shared by preview and typesetting |
 | `winc-vim` | Vim 模式的无界面部分：按键记法、命令表、命令的解析与求值 |
 | `winc-backend` | 文件系统的访问入口，区分本机路径与远端主机上的路径 |
 | `winc-server` | 运行在远端主机上的服务进程，经 SSH 为本机执行文件操作 |

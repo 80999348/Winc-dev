@@ -6,7 +6,7 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use cpui_render::Frame;
-use winc_preview::markdown::{Block, Markdown};
+use winc_markdown::{Block, Markdown};
 use winc_typeset::{Colors, Cx, Drift, Env, LaidBlock, Out, Raw};
 
 use super::Key;

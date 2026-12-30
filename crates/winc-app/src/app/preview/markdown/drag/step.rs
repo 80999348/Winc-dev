@@ -1,6 +1,6 @@
 //! 块把手菜单的上移 / 下移操作，以及拖动放置边界的判定与换算。
 
-use winc_preview::markdown::Markdown;
+use winc_markdown::Markdown;
 
 use super::{Boundary, Element, ItemShape, drag_ready, drop, element_movable, rewrite};
 use crate::app::App;

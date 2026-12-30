@@ -9,7 +9,7 @@ use std::cmp::Reverse;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 
-use winc_preview::markdown::{Block, ListItems, Markdown};
+use winc_markdown::{Block, ListItems, Markdown};
 
 /// 改写所读取的原文：整篇文档的 rope，或测试中的字符串。
 pub(in crate::app::preview::markdown) trait Source {
@@ -539,7 +539,7 @@ pub(super) fn keeps_blocks<S: Source + ?Sized>(
     after: &str,
     moved: &TextMove,
 ) -> bool {
-    let reparsed = winc_preview::markdown::parse(after).with_blank_lines(after);
+    let reparsed = winc_markdown::parse(after).with_blank_lines(after);
     let (Some(mut old), Some(mut new)) = (
         fingerprints(source, parsed, moved.items),
         fingerprints(after, &reparsed, moved.items),

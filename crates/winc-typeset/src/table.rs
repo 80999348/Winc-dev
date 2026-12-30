@@ -211,7 +211,7 @@ impl Cx<'_, '_> {
         let cell = (!content.is_empty()).then(|| {
             let caret = raw.caret.saturating_sub(start).min(content.len());
             let preedit = raw.preedit.as_deref();
-            let mut block = winc_preview::markdown::reveal::reveal_with_defs(
+            let mut block = winc_markdown::reveal::reveal_with_defs(
                 content,
                 Some(caret),
                 preedit,

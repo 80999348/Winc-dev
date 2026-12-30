@@ -342,6 +342,8 @@ pub(super) trait Registry {
     fn has_key(&self, machine: bool, key: &str) -> bool;
     /// 当前用户之下的 `key` 是否有名为 `name` 的值。
     fn has_value(&self, key: &str, name: &str) -> bool;
+    /// 当前用户之下的 `key` 中名为 `name` 的字符串值；没有或不是字符串时为 `None`。
+    fn get_text(&self, key: &str, name: &str) -> Option<String>;
     /// 把 `key` 下名为 `name` 的值写成字符串 `data`，项不存在时创建；`name` 为空表示默认值。
     fn set_text(&mut self, key: &str, name: &str, data: &str);
     /// 把 `key` 下名为 `name` 的值写成整数 `data`，项不存在时不创建。
@@ -409,6 +411,39 @@ pub(super) fn set_menu(registry: &mut impl Registry, menu: Option<&Menu<'_>>, re
     if record {
         registry.set_number(CHOICES, "ContextMenu", u32::from(menu.is_some()));
     }
+}
+
+/// 返回类 `class` 下右键菜单应当写入的命令：`"exe" "%1"` 或 `"exe" "%V"`。
+pub(super) fn menu_command(class: &str, exe: &Path) -> String {
+    let target = if class == "*" { "%1" } else { "%V" };
+    format!(r#""{}" "{target}""#, exe.display())
+}
+
+/// 右键菜单已经登记时，检查各项的命令和图标是否指向 `exe`，不一致就按 `menu` 重新写入，
+/// 返回是否改动了注册表。菜单没有登记时不登记。
+///
+/// 全机之下登记的路径改不了（没有管理员权限），不动它。
+pub(super) fn sync_menu_path(registry: &mut impl Registry, menu: &Menu<'_>) -> bool {
+    if !menu_on(registry) {
+        return false;
+    }
+    let machine = registry.has_key(true, &format!(r"{}\command", menu_key(MENU_CLASSES[0])));
+    if machine {
+        return false;
+    }
+    let exe = menu.exe.display().to_string();
+    let icon = format!("{exe},0");
+    let stale = MENU_CLASSES.iter().any(|class| {
+        let key = menu_key(class);
+        registry.get_text(&format!(r"{key}\command"), "").as_deref()
+            != Some(menu_command(class, menu.exe).as_str())
+            || registry.get_text(&key, "Icon").as_deref() != Some(icon.as_str())
+    });
+    if !stale {
+        return false;
+    }
+    set_menu(registry, Some(menu), false);
+    true
 }
 
 /// Winc 是否列在各文件类型的候选程序中。

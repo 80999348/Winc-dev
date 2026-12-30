@@ -1,7 +1,7 @@
 //! Markdown 中输入 `/` 呼出的命令列表（见 `paragraph::slash`）：插入标题、列表、引用、代码块、
 //! 表格、提示块、图表等，写入的都是 Markdown 原文。
 
-use winc_preview::markdown::paragraph::Kind;
+use winc_markdown::paragraph::Kind;
 
 use super::suggest::Hit;
 use super::*;

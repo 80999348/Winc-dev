@@ -21,7 +21,7 @@ impl Page {
         if xml.contains("<!DOCTYPE")
             || xml.contains("data:")
             || xml.contains("@import")
-            || winc_preview::xml::nesting_exceeds(xml, winc_preview::xml::MAX_NESTING)
+            || winc_xml::nesting_exceeds(xml, winc_xml::MAX_NESTING)
         {
             return None;
         }

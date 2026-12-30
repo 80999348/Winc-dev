@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 
 use roxmltree::Node;
 
-use crate::convert::html_attr;
+use winc_markdown::convert::html_attr;
 use crate::ooxml::{attr, child};
 use crate::svg::Glyphs;
 

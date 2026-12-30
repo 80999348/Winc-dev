@@ -4,7 +4,7 @@
 //! 条的右侧（靠近右边缘时写在左侧）。坐标和尺寸都是逻辑像素，`s` 是排版用的字号。
 
 use cpui_render::{Color, Rect, Stroke};
-use winc_preview::markdown::mermaid::{Gantt, Task, format_time, month_start};
+use winc_markdown::mermaid::{Gantt, Task, format_time, month_start};
 
 use super::super::{Cx, Item};
 use super::{Look, bounds, mix, outline};

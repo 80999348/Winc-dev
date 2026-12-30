@@ -2,7 +2,7 @@
 //! 其余地址不加载，显示替代文字。
 
 use std::collections::HashSet;
-use winc_preview::markdown::{Block, Inline};
+use winc_markdown::{Block, Inline};
 
 use super::each_inline;
 use crate::app::plugins::code::nodes::{decode, image_mime, valid_key};

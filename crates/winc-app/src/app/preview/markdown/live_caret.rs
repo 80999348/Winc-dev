@@ -85,7 +85,7 @@ impl App {
         // 下一叶子块的记号；归到上一叶子块之后的空行处理，避免把下一项的原文拼进 `leaf` 导致
         // 露出原始列表标记，也不跨块回退到上一顶层块。
         let in_same_block_gap =
-            |p: &Option<(&winc_preview::markdown::LeafRange, std::ops::Range<usize>)>,
+            |p: &Option<(&winc_markdown::LeafRange, std::ops::Range<usize>)>,
              n: &std::ops::Range<usize>| {
                 line_end < n.start
                     && rope.line(line).chars().all(char::is_whitespace)
@@ -292,7 +292,7 @@ impl App {
         let hidden = if leaf.range.start >= start {
             leaf.range.start - start
         } else if leaf.prose && start <= leaf.range.end {
-            winc_preview::markdown::enter::indent(text)
+            winc_markdown::enter::indent(text)
         } else {
             0
         };

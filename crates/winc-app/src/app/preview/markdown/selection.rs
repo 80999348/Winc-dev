@@ -282,10 +282,10 @@ impl App {
         let first = layout.block_at_offset(range.start)?;
         let last = layout.block_at_offset(range.end - 1)?;
         if first == last
-            && let winc_preview::markdown::Block::Table(aligns, rows, head) = &parsed.blocks[first]
+            && let winc_markdown::Block::Table(aligns, rows, head) = &parsed.blocks[first]
         {
             let block_start = layout.starts[first];
-            return winc_preview::markdown::to_html::table_selection_to_html(
+            return winc_markdown::to_html::table_selection_to_html(
                 aligns,
                 rows,
                 *head,
@@ -297,7 +297,7 @@ impl App {
             .filter(|&i| layout.blocks[i].block.chars > 0)
             .map(|i| parsed.blocks[i].clone())
             .collect();
-        winc_preview::markdown::to_html::blocks_to_rich_table_html(&visible)
+        winc_markdown::to_html::blocks_to_rich_table_html(&visible)
     }
 
     /// 返回预览中选区覆盖的 Markdown 原文；没有选中、文档无源码（docx/EPUB/阅读标签）或解析

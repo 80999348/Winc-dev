@@ -220,7 +220,7 @@ pub fn nesting_exceeds(text: &str, limit: usize) -> bool {
 }
 
 /// 同 [`nesting_exceeds`]，文档类型声明没有写完或格式错误时返回 `None`。
-pub(crate) fn checked_nesting_exceeds(text: &str, limit: usize) -> Option<bool> {
+pub fn checked_nesting_exceeds(text: &str, limit: usize) -> Option<bool> {
     let bytes = text.as_bytes();
     let skip_to = |from: usize, end: &[u8]| {
         memchr::memmem::find(&bytes[from..], end).map_or(bytes.len(), |i| from + i + end.len())
@@ -314,7 +314,7 @@ fn doctype_end(bytes: &[u8], from: usize) -> Option<usize> {
 /// 实体展开后的标签不在原文里，[`nesting_exceeds`] 数不到，经多层实体引用可以越过层数的
 /// 上限；允许文档类型声明的调用方据此拒绝这样的文件。字符引用写出的 `<`（`&#60;`、`&#x3C;`）
 /// 同样算。
-pub(crate) fn declares_markup(text: &str) -> bool {
+pub fn declares_markup(text: &str) -> bool {
     const DECLARATION: &str = "<!ENTITY";
     let mut rest = text;
     while let Some(at) = rest.find(DECLARATION) {

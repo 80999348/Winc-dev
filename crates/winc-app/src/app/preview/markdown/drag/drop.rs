@@ -9,7 +9,7 @@ use std::time::Instant;
 use winc_core::{Change, EditKind, Lines, Selection, Transaction};
 use winc_editor::EDIT_LIMIT;
 use winc_i18n::t;
-use winc_preview::markdown::{Block, Markdown};
+use winc_markdown::{Block, Markdown};
 
 use super::rewrite::{TextMove, item_order, keeps_blocks, moved_block, moved_list_text};
 use super::{

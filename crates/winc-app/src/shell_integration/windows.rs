@@ -14,7 +14,7 @@ use windows_sys::Win32::UI::Shell::{SHCNE_ASSOCCHANGED, SHCNF_IDLIST, SHChangeNo
 use super::Integration;
 use super::registry::{
     Menu, Registry, capability_description, menu_labels, menu_on, register_default_apps, set_menu,
-    set_types, types_on,
+    set_types, sync_menu_path as sync, types_on,
 };
 
 /// 返回以 NUL 结尾的 UTF-16 文字。
@@ -120,6 +120,47 @@ impl Registry for System {
         status == ERROR_SUCCESS
     }
 
+    #[allow(unsafe_code)] // 读写注册表只能调用系统接口
+    fn get_text(&self, key: &str, name: &str) -> Option<String> {
+        let key = Key::open(HKEY_CURRENT_USER, key, KEY_READ)?;
+        let name = wide(name);
+        let mut kind = 0u32;
+        let mut size = 0u32;
+        // SAFETY: `key` 已打开；名称以 NUL 结尾；先取类型和长度。
+        let status = unsafe {
+            RegQueryValueExW(
+                key.0,
+                name.as_ptr(),
+                std::ptr::null(),
+                &mut kind,
+                std::ptr::null_mut(),
+                &mut size,
+            )
+        };
+        if status != ERROR_SUCCESS || kind != REG_SZ {
+            return None;
+        }
+        let mut data = vec![0u16; (size as usize).div_ceil(2)];
+        // SAFETY: `data` 足够容纳 `size` 字节；再次查询并写入。
+        let status = unsafe {
+            RegQueryValueExW(
+                key.0,
+                name.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null_mut(),
+                data.as_mut_ptr().cast(),
+                &mut size,
+            )
+        };
+        if status != ERROR_SUCCESS {
+            return None;
+        }
+        let len = (size as usize) / 2;
+        let text = &data[..len];
+        let text = text.split(|&c| c == 0).next().unwrap_or(&[]);
+        Some(String::from_utf16_lossy(text))
+    }
+
     fn set_text(&mut self, key: &str, name: &str, data: &str) {
         let Some(key) = Key::create(key) else {
             return;
@@ -210,6 +251,22 @@ pub(super) fn read() -> Integration {
     Integration {
         menu: menu_on(&System),
         types: types_on(&System),
+    }
+}
+
+/// 每次启动时调用：右键菜单已登记时，把注册表中的路径更新为当前程序的位置。
+pub(super) fn sync_menu_path() {
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let (file, folder) = menu_labels(winc_i18n::Locale::system());
+    let menu = Menu {
+        exe: &exe,
+        file,
+        folder,
+    };
+    if sync(&mut System, &menu) {
+        notify();
     }
 }
 

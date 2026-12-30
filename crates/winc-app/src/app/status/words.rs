@@ -1,11 +1,11 @@
 //! 状态栏上纯文本和 Markdown 文档的字数：整篇的字数，有选区时另有选中部分的字数。
 //!
-//! 在后台数（`winc_preview::markdown::words`），按文档、版本和选区缓存：打字时不在界面线程上
+//! 在后台数（`winc_markdown::words`），按文档、版本和选区缓存：打字时不在界面线程上
 //! 读整篇，结果出来之前显示上一次的数。选区取自源文本，或在预览中取自预览的文字。
 
 use std::sync::mpsc;
 
-use winc_preview::markdown::words;
+use winc_markdown::words;
 
 use super::*;
 

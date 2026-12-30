@@ -153,7 +153,7 @@ fn lay_diagram(
     base: f32,
 ) -> Option<(Vec<Item>, f32, f32)> {
     let p = &*app.palette;
-    let images = HashMap::new();
+    let images: HashMap<std::path::PathBuf, winc_typeset::ImageState> = HashMap::new();
     let toggled = HashSet::new();
     let mut memo = Memo::default();
     let token = |kind| p.token(kind);

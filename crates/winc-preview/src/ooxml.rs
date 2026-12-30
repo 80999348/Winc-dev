@@ -10,7 +10,7 @@ use std::sync::Arc;
 use roxmltree::{Document, Node};
 use winc_i18n::t;
 
-use crate::convert::{escape, html_attr, link_target, previewable_image};
+use winc_markdown::convert::{escape, html_attr, link_target, previewable_image};
 use crate::zip::Archive;
 
 /// 转换为表格的图表最多的分类数：超过时表格过长，改为只列出标题和数据组。

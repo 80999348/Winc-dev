@@ -8,7 +8,7 @@
 //! 坐标和尺寸都是逻辑像素。
 
 use cpui_render::{Color, FontKind, Rect, Stroke};
-use winc_preview::markdown::math::{self, Accent, Arrow, Class, Font, Grid, Node};
+use winc_markdown::math::{self, Accent, Arrow, Class, Font, Grid, Node};
 
 use super::{Cx, Item};
 

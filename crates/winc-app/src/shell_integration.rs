@@ -36,6 +36,12 @@ pub(crate) fn read() -> Integration {
     Integration::default()
 }
 
+/// 每次启动时调用：右键菜单已登记时，把注册表中的路径更新为当前程序的位置；其他平台上什么也不做。
+pub(crate) fn sync_menu_path() {
+    #[cfg(windows)]
+    windows::sync_menu_path();
+}
+
 /// 打开或关闭右键菜单；其他平台上什么也不做。
 pub(crate) fn show_menu(on: bool) {
     #[cfg(windows)]

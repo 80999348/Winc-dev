@@ -12,9 +12,9 @@ pub(super) fn shows_outline(app: &App) -> bool {
 }
 
 /// 文档是否有标题列表：至少两个文字不为空的标题，与 [`draw_toc`] 的条件相同。
-pub(super) fn has_outline(parsed: &winc_preview::markdown::Markdown) -> bool {
-    let titled = |block: &winc_preview::markdown::Block| match block {
-        winc_preview::markdown::Block::Heading(_, inline) => {
+pub(super) fn has_outline(parsed: &winc_markdown::Markdown) -> bool {
+    let titled = |block: &winc_markdown::Block| match block {
+        winc_markdown::Block::Heading(_, inline) => {
             !heading_title(&inline.text).is_empty()
         }
         _ => false,
@@ -51,7 +51,7 @@ fn toc_titles(app: &mut App) -> Option<Arc<[TocTitle]>> {
     let labels = numbered.then(|| app.heading_numbers(&parsed, serial));
     let titles: Arc<[TocTitle]> = (parsed.blocks.iter().enumerate())
         .filter_map(|(block, content)| match content {
-            winc_preview::markdown::Block::Heading(level, inline) => {
+            winc_markdown::Block::Heading(level, inline) => {
                 let title = heading_title(&inline.text);
                 let text = match labels.as_ref().and_then(|n| n.heading(block)) {
                     Some(number) if !title.is_empty() => format!("{number} {title}"),
@@ -441,7 +441,7 @@ pub(super) fn draw_toc(app: &mut App, frame: &mut Frame<'_>, area: Rect, body: R
 fn heading_title(text: &str) -> String {
     let text: String = text
         .chars()
-        .filter(|&c| c != winc_preview::markdown::IMAGE_MARK)
+        .filter(|&c| c != winc_markdown::IMAGE_MARK)
         .map(|c| if c.is_control() { ' ' } else { c })
         .collect();
     text.split_whitespace().collect::<Vec<_>>().join(" ")

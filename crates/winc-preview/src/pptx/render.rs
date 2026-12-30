@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use roxmltree::{Document, Node};
 
-use crate::convert::{html_attr, previewable_image};
+use winc_markdown::convert::{html_attr, previewable_image};
 use crate::image::Pixels;
 use crate::ooxml::{attr, child, parse, parse_chart, part, rel_attr, relations};
 use crate::svg::Glyphs;

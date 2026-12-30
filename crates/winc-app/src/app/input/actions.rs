@@ -6,7 +6,7 @@ use winc_core::transform::{Case, JsonLayout};
 use winc_editor::panes::Axis;
 use winc_editor::{Command, EntryKind, FoldCommand};
 use winc_lsp::NavigationKind::{Declaration, Implementation, Supertypes, TypeDefinition};
-use winc_preview::markdown::paragraph::Kind;
+use winc_markdown::paragraph::Kind;
 use winit::keyboard::NamedKey;
 
 use super::*;

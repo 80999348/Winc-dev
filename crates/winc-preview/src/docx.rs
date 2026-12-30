@@ -14,7 +14,7 @@ use std::sync::Arc;
 use roxmltree::{Document, Node};
 use winc_i18n::t;
 
-use crate::convert::{Format, aligned_block, escape, flush_runs, format_table, link_target};
+use winc_markdown::convert::{Format, aligned_block, escape, flush_runs, format_table, link_target};
 use crate::ooxml::{
     attr, child, image_markdown, package_target, parse, parse_hex_rgb, part, rel_attr, relations,
 };
@@ -1021,7 +1021,7 @@ impl<'a, 'i> Converter<'a, 'i> {
             for tc in wrapped(tr, "tc") {
                 let tcpr = child(tc, "tcPr");
                 let span = tcpr.and_then(|p| child(p, "gridSpan"));
-                let span = crate::convert::span(span.and_then(|n| attr(n, "val")));
+                let span = winc_markdown::convert::span(span.and_then(|n| attr(n, "val")));
                 // 纵向合并的后续单元格：内容在第一格中，这里留空。
                 let continued = tcpr
                     .and_then(|p| child(p, "vMerge"))
@@ -1306,11 +1306,11 @@ mod tests {
         assert!(converted.markdown.contains("<code>cargo test</code>"));
         assert!(converted.markdown.contains("\n\n---\n\n"));
         assert!(converted.markdown.contains(r"$\frac{a}{b}+{x}^{2}$"));
-        let doc = crate::markdown::parse(&converted.markdown);
+        let doc = winc_markdown::parse(&converted.markdown);
         assert!(matches!(
             doc.blocks.first(),
-            Some(crate::markdown::Block::Heading(1, inl))
-                if inl.align == crate::markdown::Align::Center && inl.text == "Jordan Smith"
+            Some(winc_markdown::Block::Heading(1, inl))
+                if inl.align == winc_markdown::Align::Center && inl.text == "Jordan Smith"
         ));
     }
 }

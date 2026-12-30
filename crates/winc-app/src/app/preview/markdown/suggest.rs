@@ -8,7 +8,7 @@
 //! 不另外遍历磁盘。
 
 use winc_keymap::{Action, KeyCode, Mods, Stroke};
-use winc_preview::markdown::paragraph::Target;
+use winc_markdown::paragraph::Target;
 use winit::keyboard::{Key, NamedKey};
 
 use super::*;
@@ -227,7 +227,7 @@ impl App {
                     .filter(|l| matches!(l.chars().find(|&c| c != ' '), Some('#' | '`' | '~')))
                     .map(|l| l.to_string())
                     .collect();
-                winc_preview::markdown::paragraph::headings(lines.iter().map(String::as_str))
+                winc_markdown::paragraph::headings(lines.iter().map(String::as_str))
             }
         };
         let query = query.trim_start_matches('#').to_lowercase();
@@ -254,11 +254,11 @@ impl App {
         let line = rope.char_to_line(caret);
         let from = rope.line_to_char(line).max(caret.saturating_sub(LOOK_BACK));
         let before = rope.slice(from..caret).to_string();
-        let link = winc_preview::markdown::paragraph::link_target(&before);
+        let link = winc_markdown::paragraph::link_target(&before);
         let (start, kind) = match link {
             Some((start, target)) => (start, Kind::Link(target)),
             None => {
-                let at = winc_preview::markdown::paragraph::slash(&before)?;
+                let at = winc_markdown::paragraph::slash(&before)?;
                 self.prose_spot()?;
                 let mark = before[at..].chars().next()?;
                 (at + mark.len_utf8(), Kind::Command)

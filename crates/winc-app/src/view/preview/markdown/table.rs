@@ -103,13 +103,13 @@ pub(super) fn table_toolbar(
     frame: &mut Frame<'_>,
     p: &Palette,
     table: Rect,
-    align: winc_preview::markdown::Align,
+    align: winc_markdown::Align,
     area: Rect,
     mouse: (f32, f32),
     optical: f32,
     links: &mut Vec<crate::app::hits::MarkdownLinkHit>,
 ) {
-    use winc_preview::markdown::Align;
+    use winc_markdown::Align;
     // 工具栏高 26、内边距 3、按钮字号 12（逻辑像素，取自调参）。
     let (h, pad, size) = (26.0, 3.0, 12.0);
     let tools = table_tools();

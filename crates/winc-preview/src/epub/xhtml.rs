@@ -11,10 +11,10 @@ use roxmltree::Node;
 use winc_i18n::t;
 
 use super::{Book, Contents, LocalName, Package, TocEntry, locate, parse_text};
-use crate::convert::{
+use winc_markdown::convert::{
     aligned_block, escape, format_table, html_attr, link_target, previewable_image,
 };
-use crate::markdown::{is_cjk, named_entity};
+use winc_markdown::{is_cjk, named_entity};
 use crate::zip::Archive;
 
 /// 按结构转换的最大元素嵌套层数：更深的元素只取其中的文字，防止伪造的文件嵌套过深时递归
@@ -779,7 +779,7 @@ impl<'b, 'a> Writer<'b, 'a> {
                 .children()
                 .filter(|n| n.has_tag_name_local("td") || n.has_tag_name_local("th"))
             {
-                let span = crate::convert::span(cell.attribute("colspan"));
+                let span = winc_markdown::convert::span(cell.attribute("colspan"));
                 let text = self.nested(cell, depth + 1).join("<br>").replace('\n', " ");
                 row.push(text);
                 row.extend(std::iter::repeat_n(String::new(), span - 1));

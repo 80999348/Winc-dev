@@ -1,7 +1,7 @@
 //! `markdown`、`math` 和 `table` 节点的读取：Markdown 在读取线程中解析，表格在这里按上限截取。
 
 use winc_config::Json;
-use winc_preview::markdown::Align;
+use winc_markdown::Align;
 
 use super::flag;
 use crate::app::plugins::code::messages::{clip, plain};

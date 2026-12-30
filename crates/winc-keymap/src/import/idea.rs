@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use winc_i18n::t;
-use winc_preview::xml::{Token, Tokens, attribute};
+use winc_xml::{Token, Tokens, attribute};
 
 use super::*;
 

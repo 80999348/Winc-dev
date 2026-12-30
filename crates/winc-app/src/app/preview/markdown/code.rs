@@ -6,7 +6,7 @@ use winc_core::text::fence;
 
 impl App {
     /// 补全闭围栏，光标留在两行围栏之间，返回是否已处理。规则见
-    /// `winc_preview::markdown::enter::fence`。
+    /// `winc_markdown::enter::fence`。
     ///
     /// - `mark` 为 `None`：在围栏行（```` ```rust ````、`$$`）末尾按回车，光标移到两行围栏之间的
     ///   空行。刚输入的围栏可能已解析为未闭合的代码块，也可能仍是正文段落，两种情况都按原文判断。
@@ -17,7 +17,7 @@ impl App {
     /// 不构成开围栏、下方已有闭围栏、有选区、或光标位于代码块中间的行时返回 `false`，由调用方按
     /// 普通方式处理。
     pub(super) fn live_fence(&mut self, mark: Option<&str>) -> bool {
-        use winc_preview::markdown::enter::fence;
+        use winc_markdown::enter::fence;
         if mark.is_some() && !self.preedit_at(Focus::Editor).is_empty() {
             return false;
         }

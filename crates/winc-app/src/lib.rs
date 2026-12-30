@@ -144,6 +144,8 @@ pub fn run() {
     }
 
     winc_layout::set_shell_types_available(shell_integration::types_available);
+    // 右键菜单已登记时，把其中的路径更新为当前程序的位置（程序被移动或换了副本之后）。
+    shell_integration::sync_menu_path();
 
     // 首次读取使用系统语言，确定界面语言后按需重新生成提示。
     let system = winc_i18n::Locale::system();

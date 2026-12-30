@@ -103,7 +103,7 @@ pub struct SettingsState {
         std::collections::HashMap<plugins::MarketDoc, CommunityInlineReadme>,
     /// 已安装插件右侧详情的本地 `OVERVIEW.md` / `README.md` 解析缓存（上限 16 条）。
     pub(crate) local_readme_cache:
-        std::collections::HashMap<PathBuf, Option<Arc<winc_preview::markdown::Markdown>>>,
+        std::collections::HashMap<PathBuf, Option<Arc<winc_markdown::Markdown>>>,
     /// 当前右侧详情区展示的 Markdown 单槽位预排版缓存（切插件或关设置时释放）。
     pub(crate) plugin_md_layout: Option<crate::view::CachedMdLayout>,
     /// 当前插件详情页对应的安装目录。
@@ -180,7 +180,7 @@ pub struct SettingsState {
 #[derive(Debug, Clone)]
 pub(crate) enum CommunityInlineReadme {
     Loading,
-    Ready(Arc<winc_preview::markdown::Markdown>),
+    Ready(Arc<winc_markdown::Markdown>),
     Failed,
 }
 

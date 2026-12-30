@@ -83,7 +83,7 @@ impl App {
         if cmd || alt {
             return false;
         }
-        use winc_preview::markdown::cells::Step;
+        use winc_markdown::cells::Step;
         let shift = self.pointer.modifiers.shift_key();
         match key {
             Key::Named(NamedKey::Tab) => {
@@ -132,7 +132,7 @@ impl App {
         let boxes: Vec<(usize, bool)> = (first..=last)
             .filter_map(|l| {
                 let line = crate::app::preview::line_text(rope, l);
-                let (at, checked) = winc_preview::markdown::enter::task_box(&line)?;
+                let (at, checked) = winc_markdown::enter::task_box(&line)?;
                 Some((rope.line_to_byte(l) + at, checked))
             })
             .collect();
@@ -157,11 +157,11 @@ impl App {
     /// 执行表格工具栏或右键菜单「表格」中的操作 `op`。
     ///
     /// `op` 可用的值见 `view::preview::markdown` 的 `table_tools`。修改规则见
-    /// `winc_preview::markdown::cells::change`，`delete` 删除整张表，一次撤销即可恢复。
+    /// `winc_markdown::cells::change`，`delete` 删除整张表，一次撤销即可恢复。
     /// 光标不在表格中、或操作无效（删除表头、删除最后一列）时返回 `false`。
     pub(crate) fn live_table_tool(&mut self, op: &str) -> bool {
-        use winc_preview::markdown::Align;
-        use winc_preview::markdown::cells::{self, Change};
+        use winc_markdown::Align;
+        use winc_markdown::cells::{self, Change};
         let Some(live) = self.live_leaf().filter(|l| l.table) else {
             return false;
         };
@@ -219,12 +219,12 @@ impl App {
         ])
     }
 
-    /// 光标在表格的单元格中时，按 Tab、⇧Tab、回车切换单元格（见 `winc_preview::markdown::cells`）。
+    /// 光标在表格的单元格中时，按 Tab、⇧Tab、回车切换单元格（见 `winc_markdown::cells`）。
     ///
     /// 选中目标单元格的内容，随后的输入将替换该内容；在最后一行继续向下时新增一行。不在表格
     /// 中、或位于表头下方的分隔行时返回 `false`，交给编辑区处理（缩进、换行）。
-    pub(super) fn live_table_step(&mut self, step: winc_preview::markdown::cells::Step) -> bool {
-        use winc_preview::markdown::cells;
+    pub(super) fn live_table_step(&mut self, step: winc_markdown::cells::Step) -> bool {
+        use winc_markdown::cells;
         let Some(live) = self.live_leaf().filter(|l| l.table) else {
             return false;
         };
@@ -436,16 +436,16 @@ impl App {
     }
 
     /// 处理正文（段落、标题、块之间的空行）中的回车：另起一段、列表续一项、空项退出一层；
-    /// 按住 ⇧ 时段内换行（见 `winc_preview::markdown::enter`）。
+    /// 按住 ⇧ 时段内换行（见 `winc_markdown::enter`）。
     ///
     /// 光标在代码块、公式、表格、HTML 块中时返回 `false`，按编辑区的方式换行并保持缩进。
     /// 有选区时先替换选区：光标之前的文字截至选区开头，之后的文字从选区末尾算起。在空的引用
     /// 段落上退出引用时，上一行留下的空引用行一并去掉。
     ///
-    /// `source` 为真时是源代码中的回车（规则见 `winc_preview::markdown::enter::source`）：不在
+    /// `source` 为真时是源代码中的回车（规则见 `winc_markdown::enter::source`）：不在
     /// 列表项或引用中时返回 `false`，由调用方按普通方式换行。
     fn live_enter(&mut self, shift: bool, source: bool) -> bool {
-        use winc_preview::markdown::enter;
+        use winc_markdown::enter;
         if !source && !shift && self.live_fence(None) {
             return true;
         }
@@ -569,7 +569,7 @@ impl App {
 
     /// 按 Tab、⇧Tab 调整列表项的层级：缩进为上一项的子项，或退出一层。
     ///
-    /// 规则见 `winc_preview::markdown::enter::shift`，光标和选区随该行移动，子项和续行随该项
+    /// 规则见 `winc_markdown::enter::shift`，光标和选区随该行移动，子项和续行随该项
     /// 移动。不是列表项、有多个光标或选区跨行时返回 `false`，交给编辑区按普通缩进处理。
     fn shift_list(&mut self, outdent: bool, source: bool) -> bool {
         if !source && self.live_leaf().is_some_and(|l| !l.prose) {
@@ -588,7 +588,7 @@ impl App {
             return false;
         }
         let text = crate::app::preview::line_text(rope, line);
-        let Some((range, indent)) = markdown::enter::shift(&text, lines_above(rope, line), outdent)
+        let Some((range, indent)) = winc_markdown::enter::shift(&text, lines_above(rope, line), outdent)
         else {
             return false;
         };
@@ -599,7 +599,7 @@ impl App {
             return true;
         }
         // 只动列表编号和缩进，保留子项之间的空白行和各行原有的换行符。
-        use winc_preview::markdown::enter::margins;
+        use winc_markdown::enter::margins;
         let (quote, old) = margins(&text);
         let new = indent.len() - indent.trim_start_matches([' ', '\t']).len();
         let mut changes = vec![winc_core::Change {
@@ -638,7 +638,7 @@ impl App {
 
     /// 处理正文中的删除键：移除光标前的一层块标记（列表记号、任务框、引用的 `>`、标题的 `#`）。
     ///
-    /// 规则见 `winc_preview::markdown::enter::backspace`。光标位于块的开头时删到上一块的末尾，
+    /// 规则见 `winc_markdown::enter::backspace`。光标位于块的开头时删到上一块的末尾，
     /// 两段正文合并为一段。有选区、有多个光标、位于代码块等块中、或光标前还有文字时返回
     /// `false`，按普通删除处理。
     pub(super) fn live_backspace(&mut self) -> bool {
@@ -668,14 +668,14 @@ impl App {
         let after = line_end_text(rope, line, caret);
         let prev = (line > 0).then(|| rope.line(line - 1).to_string());
         let prev = prev.as_deref().map(|l| l.trim_end_matches(['\n', '\r']));
-        if winc_preview::markdown::enter::quote_gap(&before, &after, prev) {
+        if winc_markdown::enter::quote_gap(&before, &after, prev) {
             return self.live_enter(false, false);
         }
         // 最外层的空列表项（`- |`、`4. |`）：去掉记号，光标留在行首的空行上；再退格才删去该行。
-        if winc_preview::markdown::enter::is_empty_top_level_list_marker(&before, &after) {
+        if winc_markdown::enter::is_empty_top_level_list_marker(&before, &after) {
             return self.live_exit_empty_list_item(line, caret);
         }
-        let Some(edit) = winc_preview::markdown::enter::backspace(&before) else {
+        let Some(edit) = winc_markdown::enter::backspace(&before) else {
             // 光标位于块的开头：预览中看不到光标前的缩进和块之间的空行，逐个删除时光标
             // 看起来不动。一次删到上一行的末尾；隔着空行时与上一块合并。
             if !before.trim().is_empty() {
@@ -745,7 +745,7 @@ impl App {
                 if line_is_blank(rope, line) {
                     let rejoin = line == above + 2 && line + 1 < rope.len_lines() && {
                         let below = crate::app::preview::line_text(rope, line + 1);
-                        markdown::enter::same_list(&below, lines_above(rope, above + 1))
+                        winc_markdown::enter::same_list(&below, lines_above(rope, above + 1))
                     };
                     let break_end = rope.line_to_char(if rejoin { line } else { above + 1 });
                     self.run_in_range(
@@ -900,7 +900,7 @@ impl App {
         };
         let text = rope.byte_slice(base..slice_end).to_string();
         let Some(expanded) =
-            winc_preview::markdown::reveal::expand_deleted_links(&text, from - base..to - base)
+            winc_markdown::reveal::expand_deleted_links(&text, from - base..to - base)
         else {
             return false;
         };
@@ -987,7 +987,7 @@ impl App {
 
     /// 处理正文中输入的空格：行首的块标记简写（任务框 `[]`、全角的 `》`、`1。` 等）换成标记。
     ///
-    /// 规则见 `winc_preview::markdown::enter::shorthand`。不是简写、有选区、有多个光标、输入法
+    /// 规则见 `winc_markdown::enter::shorthand`。不是简写、有选区、有多个光标、输入法
     /// 正在组字、或光标位于代码块等块中时返回 `false`，按普通输入处理。
     pub(super) fn live_space(&mut self) -> bool {
         let composing = !self.preedit_at(Focus::Editor).is_empty();
@@ -1008,7 +1008,7 @@ impl App {
         let text = rope.line(line).to_string();
         let text = text.trim_end_matches(['\n', '\r']);
         let at = (caret - rope.line_to_byte(line)).min(text.len());
-        let Some(edit) = winc_preview::markdown::enter::shorthand(&text[..at], &text[at..]) else {
+        let Some(edit) = winc_markdown::enter::shorthand(&text[..at], &text[at..]) else {
             return false;
         };
         let (a, b) = (
@@ -1217,7 +1217,7 @@ impl App {
     }
 
     /// 对选区切换行内格式的标记 `mark`（`**`、`*`、`` ` ``、`~~`、`==`），规则见
-    /// `winc_preview::markdown::format::toggle`。
+    /// `winc_markdown::format::toggle`。
     ///
     /// 单行内支持正文与表格；跨多行时仅处理全部落在普通正文段落中的选区（逐行包裹有效文字，
     /// 保留空行与段落外未选中的部分），遇到代码块、表格、标题、列表、引用等复杂块或多个光标时
@@ -1254,7 +1254,7 @@ impl App {
             let text = rope.line(line).to_string();
             let text = text.trim_end_matches(['\n', '\r']);
             let local = |c: usize| (rope.char_to_byte(c) - start).min(text.len());
-            let t = winc_preview::markdown::format::toggle(text, local(from)..local(to), mark);
+            let t = winc_markdown::format::toggle(text, local(from)..local(to), mark);
             // 修改只涉及这一行：行首之前的字符数不变，行内的位置按修改之后的文字换算。
             let first = rope.line_to_char(line);
             let chars_to = |text: &str, byte: usize| first + text[..byte].chars().count();
@@ -1329,7 +1329,7 @@ impl App {
             .all(|(block, range)| {
                 range.end <= from_byte
                     || range.start >= to_byte
-                    || matches!(block, winc_preview::markdown::Block::Paragraph(_))
+                    || matches!(block, winc_markdown::Block::Paragraph(_))
             });
         if !plain_only {
             return false;
@@ -1364,7 +1364,7 @@ impl App {
             };
 
             if a < b && !text[a..b].trim().is_empty() {
-                let t = winc_preview::markdown::format::toggle(text, a..b, mark);
+                let t = winc_markdown::format::toggle(text, a..b, mark);
                 let edited = format!(
                     "{}{}{}",
                     &text[..t.range.start],

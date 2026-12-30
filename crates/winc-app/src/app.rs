@@ -961,7 +961,11 @@ pub(crate) struct WordHighlight {
 
 /// 应用状态：编辑器、界面状态、绘制时记录的几何，以及窗口和事件循环的句柄。
 ///
-/// 各功能的事件处理方法分布在 `app/` 的子模块中，均只读写本结构的字段。
+/// 各功能的事件处理方法分布在 `app/` 的子模块中，均只读写本结构的字段。新增状态按职责放入
+/// 对应的子结构，不再往本结构里加扁平字段：文档、编辑与语言服务器归 `editor`/`lsp`；工作区、
+/// 文件树、磁盘与历史归 `panels`/`disk`/`history`；Git 归 `git`；预览归 `preview`；终端归
+/// `terminal`；输入、焦点与浮层归 `input`/`overlays`/`pointer`；外观、字体与布局归
+/// `appearance`/`layout`/`panes`；配置、状态与备份归 `config`/`store`/`state`/`backup`。
 pub struct App {
     /// 本帧绘制时记录的可点击范围与位置。
     pub hits: hits::Hits,

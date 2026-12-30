@@ -4,30 +4,30 @@
 ///
 /// `CommonMark` 的 `**` 前后紧挨中文标点和文字时可能不构成强调，而 `<b>` 等标签没有这一限制。
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub(crate) struct Format {
+pub struct Format {
     /// 加粗。
-    pub(crate) bold: bool,
+    pub bold: bool,
     /// 倾斜。
-    pub(crate) italic: bool,
+    pub italic: bool,
     /// 下划线。
-    pub(crate) underline: bool,
+    pub underline: bool,
     /// 删除线（单线、双线）。
-    pub(crate) strike: bool,
+    pub strike: bool,
     /// 荧光高亮。
-    pub(crate) highlight: bool,
+    pub highlight: bool,
     /// 等宽代码。
-    pub(crate) code: bool,
+    pub code: bool,
     /// 上标。
-    pub(crate) sup: bool,
+    pub sup: bool,
     /// 下标。
-    pub(crate) sub: bool,
+    pub sub: bool,
     /// 显式强调文字颜色（过滤掉纯黑/纯白等默认色，保持深浅色主题可读性）。
-    pub(crate) color: Option<[u8; 3]>,
+    pub color: Option<[u8; 3]>,
 }
 
 impl Format {
     /// 写出开始标签，顺序与 [`Format::close`] 相反。
-    pub(crate) fn open(self, out: &mut String) {
+    pub fn open(self, out: &mut String) {
         if let Some([r, g, b]) = self.color {
             out.push_str(&format!("<span style=\"color: #{r:02x}{g:02x}{b:02x}\">"));
         }
@@ -39,7 +39,7 @@ impl Format {
     }
 
     /// 写出结束标签。
-    pub(crate) fn close(self, out: &mut String) {
+    pub fn close(self, out: &mut String) {
         for (set, tag) in self.tags().into_iter().rev() {
             if set {
                 out.push_str(&format!("</{tag}>"));
@@ -66,7 +66,7 @@ impl Format {
 }
 
 /// 将相邻且样式相同的文字片段合并后写出 HTML 样式标签并清空 `runs`。
-pub(crate) fn flush_runs(runs: &mut Vec<(String, Format)>, out: &mut String) {
+pub fn flush_runs(runs: &mut Vec<(String, Format)>, out: &mut String) {
     let mut i = 0;
     while i < runs.len() {
         let style = runs[i].1;
@@ -83,7 +83,7 @@ pub(crate) fn flush_runs(runs: &mut Vec<(String, Format)>, out: &mut String) {
 }
 
 /// 把二维单元格文本格式化成 Markdown 管道表格；单格表格转换为引用块。
-pub(crate) fn format_table(rows: &[Vec<String>]) -> String {
+pub fn format_table(rows: &[Vec<String>]) -> String {
     let columns = rows.iter().map(Vec::len).max().unwrap_or(0);
     if columns == 0 {
         return String::new();
@@ -116,7 +116,7 @@ pub(crate) fn format_table(rows: &[Vec<String>]) -> String {
 
 /// 为 Markdown 块包裹居中或右对齐容器：用空行把 `<div align="...">` 与内容隔开，使内部保持
 /// 完整的 Markdown 解析（反斜杠转义、标题、链接、脚注与公式均可正常生效）。
-pub(crate) fn aligned_block(align: Option<&str>, block: String) -> String {
+pub fn aligned_block(align: Option<&str>, block: String) -> String {
     match align {
         Some("center") => format!("<div align=\"center\">\n\n{block}\n\n</div>"),
         Some("right") => format!("<div align=\"right\">\n\n{block}\n\n</div>"),
@@ -128,7 +128,7 @@ pub(crate) fn aligned_block(align: Option<&str>, block: String) -> String {
 ///
 /// 不对 `(`、`)`、`[` 加反斜杠：Markdown 的 LaTeX 预处理会把 `\(...\)` 与 `\[...\]` 识别为行内或
 /// 块级公式；保留 `]` 转义即可阻断 `[text](url)` 与脚注 `[^id]`，不会误触发公式或链接。
-pub(crate) fn escape(text: &str, out: &mut String) {
+pub fn escape(text: &str, out: &mut String) {
     for c in text.chars() {
         if c.is_ascii_punctuation() && !matches!(c, '(' | ')' | '[') {
             out.push('\\');
@@ -141,11 +141,11 @@ pub(crate) fn escape(text: &str, out: &mut String) {
 ///
 /// 合并的单元格在转换出的表格中补成空单元格，列数取自文件；不限制时一个单元格即可要求分配
 /// 任意数量的空单元格。取自调参：64 列的表格一行已超出预览的宽度。
-pub(crate) const MAX_SPAN: usize = 64;
+pub const MAX_SPAN: usize = 64;
 
 /// 返回单元格横向合并的列数：`value` 是文件中写的数值，缺失或无法解析时为 1，不超过
 /// [`MAX_SPAN`]。
-pub(crate) fn span(value: Option<&str>) -> usize {
+pub fn span(value: Option<&str>) -> usize {
     value
         .and_then(|value| value.trim().parse::<usize>().ok())
         .unwrap_or(1)
@@ -153,7 +153,7 @@ pub(crate) fn span(value: Option<&str>) -> usize {
 }
 
 /// 返回可以放进 `<…>` 链接地址中的 `url`：去掉换行，`<`、`>` 和空格按百分号转义。
-pub(crate) fn link_target(url: &str) -> String {
+pub fn link_target(url: &str) -> String {
     url.chars()
         .filter(|c| *c != '\n' && *c != '\r')
         .map(|c| match c {
@@ -168,7 +168,7 @@ pub(crate) fn link_target(url: &str) -> String {
 /// 返回写在 Markdown 链接、图片 `(…)` 中的地址 `url`；含空白、括号或尖括号时用 `<…>` 包裹。
 ///
 /// 反斜杠写成 `\\`：Markdown 把 `\` 加标点当作转义，地址以 `\` 结尾时 `\)` 会吞掉右括号。
-pub(crate) fn destination(url: &str) -> String {
+pub fn destination(url: &str) -> String {
     let url = url.trim().replace('\\', "\\\\");
     if url.contains(|c: char| c.is_whitespace() || matches!(c, '(' | ')' | '<' | '>')) {
         format!("<{}>", link_target(&url))
@@ -178,7 +178,7 @@ pub(crate) fn destination(url: &str) -> String {
 }
 
 /// 返回可以放进 HTML 属性值（双引号）中的 `text`。
-pub(crate) fn html_attr(text: &str) -> String {
+pub fn html_attr(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('"', "&quot;")
         .replace('<', "&lt;")
@@ -186,7 +186,7 @@ pub(crate) fn html_attr(text: &str) -> String {
 }
 
 /// 扩展名为 `ext`（小写）的图片是否能在预览中显示。
-pub(crate) fn previewable_image(ext: &str) -> bool {
+pub fn previewable_image(ext: &str) -> bool {
     matches!(
         ext,
         "png" | "jpg" | "jpeg" | "jpe" | "gif" | "webp" | "tif" | "tiff" | "bmp" | "ico" | "svg"

@@ -164,7 +164,7 @@ impl App {
         let link = text[..from].ends_with('[') && text[to..].starts_with("](");
         (Tool::ALL.into_iter())
             .filter(|tool| match tool.mark() {
-                Some(mark) => winc_preview::markdown::format::active(text, from..to, mark),
+                Some(mark) => winc_markdown::format::active(text, from..to, mark),
                 None => link,
             })
             .collect()

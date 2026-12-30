@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use winc_preview::markdown::Markdown;
-use winc_preview::markdown::numbers::HeadingNumbers;
+use winc_markdown::Markdown;
+use winc_markdown::numbers::HeadingNumbers;
 
 use crate::app::App;
 

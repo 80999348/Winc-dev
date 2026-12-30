@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use winc_preview::markdown::{Alert, parse, split_list_items};
+use winc_markdown::{Alert, parse, split_list_items};
 
 use super::*;
 

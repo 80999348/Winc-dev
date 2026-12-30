@@ -6,36 +6,41 @@
 
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use cpui_render::{Color, Font, FontKind, Frame, Rect, Stroke};
-use winc_preview::image::{Picture, Pixels};
-use winc_preview::markdown::{Alert, Align, Block, Inline, Item as ListItem, SourceMap, Style};
+use winc_markdown::{Alert, Align, Block, Inline, Item as ListItem, SourceMap, Style};
 use winc_syntax::TokenKind;
 
-/// 一张图片的状态。
-pub enum ImageSlot {
+/// 排版时查询图片状态的结果。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImageState {
     /// 正在后台读取。
     Loading,
-    /// 已读取；`pixels` 是按显示大小绘制的像素，最近绘制的在前（同一张图可能以多种大小出现，
-    /// 例如并排的截图和表格中的缩略图）；`drawing` 是正在后台绘制的大小。
+    /// 已读取的图片尺寸。
     Ready {
         /// 原图的宽度（像素）。
         width: u32,
         /// 原图的高度（像素）。
         height: u32,
-        /// 每个逻辑像素对应的像素数（见 `winc_preview::image::density`）。
+        /// 每个逻辑像素对应的像素数。
         density: u32,
-        /// 解码后的图片；不再需要绘制时释放，为 `None`，需要绘制时重新读取。
-        picture: Option<Arc<Picture>>,
-        /// 按显示大小绘制的像素。
-        pixels: Vec<Arc<Pixels>>,
-        /// 正在后台绘制的大小（物理像素）。
-        drawing: Vec<(u32, u32)>,
     },
     /// 无法读取（文件不存在或格式不支持）：显示替代文字。
     Failed,
+}
+
+/// 排版引擎按路径查询图片状态；应用层的图片槽位实现这个接口，排版层不认识图片解码类型。
+pub trait ImageLookup {
+    /// 返回 `path` 的图片状态；还没登记时返回 `None`。
+    fn get(&self, path: &Path) -> Option<ImageState>;
+}
+
+impl ImageLookup for HashMap<PathBuf, ImageState> {
+    fn get(&self, path: &Path) -> Option<ImageState> {
+        HashMap::get(self, path).copied()
+    }
 }
 
 mod block;
@@ -673,7 +678,7 @@ pub struct Cx<'a, 'f> {
     /// 是否深色主题。
     pub dark: bool,
     /// 已读好的图片，按路径查。
-    pub images: &'a HashMap<PathBuf, ImageSlot>,
+    pub images: &'a dyn ImageLookup,
     /// 返回图片地址对应的本地文件；不显示该图片时返回 `None`。
     pub image_path: &'a dyn Fn(&str) -> Option<PathBuf>,
     /// 排版时遇到、还没读过的图片：本地路径和文件里写的地址。
@@ -852,7 +857,7 @@ impl Raw {
         let text = self.block.get(self.leaf.clone()).unwrap_or_default();
         self.kind == RawKind::Html
             || (!matches!(self.guess(), RawKind::Fenced(_))
-                && (text.split('\n')).any(winc_preview::markdown::cells::is_delimiter))
+                && (text.split('\n')).any(winc_markdown::cells::is_delimiter))
     }
 }
 
@@ -867,7 +872,7 @@ enum RawState {
     Skip,
     /// 光标所在的段落、标题：按排版显示，只显示光标接触到的标记。
     ///
-    /// 规则见 `winc_preview::markdown::reveal`。光标位于段落之后的空行上时，
+    /// 规则见 `winc_markdown::reveal`。光标位于段落之后的空行上时，
     /// 这些空行（原文起点，相对顶层块）各排一行，供光标定位。
     Reveal(Box<Block>, Vec<usize>),
     /// 光标所在的分隔线，见 [`Cx::raw_rule`]。
@@ -899,7 +904,7 @@ fn fenced_code_in(text: &str, depth: usize) -> std::borrow::Cow<'_, str> {
     }
     let mut lines: Vec<&str> = body
         .split('\n')
-        .map(|line| &line[winc_preview::markdown::cells::strip_quote_prefix(line, depth).0..])
+        .map(|line| &line[winc_markdown::cells::strip_quote_prefix(line, depth).0..])
         .collect();
     if lines.last().is_some_and(|last| is_fence(last)) {
         lines.pop();
@@ -927,7 +932,7 @@ fn blanks(raw: &Raw) -> Vec<usize> {
     }
 }
 
-/// 返回光标所在的段落、标题按当前原文生成的块（见 `winc_preview::markdown::reveal`）、
+/// 返回光标所在的段落、标题按当前原文生成的块（见 `winc_markdown::reveal`）、
 /// 光标位于其后的空行上时需要排版的空行（原文起点，相对顶层块），以及组字是否已排入该块。
 fn reveal(raw: &Raw) -> (Block, Vec<usize>, bool) {
     let text = raw.block.get(raw.leaf.clone()).unwrap_or_default();
@@ -938,7 +943,7 @@ fn reveal(raw: &Raw) -> (Block, Vec<usize>, bool) {
     let blanks = blanks(raw);
     let at = (caret <= content).then_some(caret);
     let preedit = raw.preedit.as_deref().filter(|_| at.is_some());
-    let mut block = winc_preview::markdown::reveal::reveal_with_defs(
+    let mut block = winc_markdown::reveal::reveal_with_defs(
         &text[..content],
         at,
         preedit,
@@ -1135,7 +1140,7 @@ impl Cx<'_, '_> {
                 // 列比缩进还窄时宽度不能为负：其中的图表按宽度缩放字号。
                 let width = (width - indent).max(1.0);
                 let flow = self.blocks(blocks, x + indent, y, width, env, out);
-                // 正文里的编号链到这里（见 `winc_preview::markdown` 的脚注引用）。
+                // 正文里的编号链到这里（见 `winc_markdown` 的脚注引用）。
                 out.anchors.push((format!("fn-{label}"), y, flow.height));
                 let marker = format!("{label}.");
                 self.marker(
@@ -1411,7 +1416,7 @@ impl Cx<'_, '_> {
     }
 }
 
-pub(crate) use winc_preview::markdown::slug;
+pub(crate) use winc_markdown::slug;
 
 #[cfg(test)]
 mod tests {

@@ -70,7 +70,7 @@ fn backspace_keeps_the_content_of_fenced_blocks() {
         let md = &mut app.preview.markdown;
         md.doc = Some(doc.id);
         md.checked = Some(doc.revision);
-        md.parsed = Some(Arc::new(markdown::parse(text)));
+        md.parsed = Some(Arc::new(winc_markdown::parse(text)));
         assert!(app.markdown_key(&Key::Named(NamedKey::Backspace), false));
         let rope = app.editor.active().unwrap().text().rope().unwrap();
         assert_eq!(rope, text);
@@ -84,7 +84,7 @@ fn live_leaf_clamps_stale_drag_caret_when_document_shrinks() {
     let mut app = App::for_test(editor, winc_config::Config::default());
     let initial = "第一段文字\n\n第二段很长的中文内容用于触发越界\n";
     app.run(winc_editor::Command::Insert(initial.to_owned()));
-    app.preview.markdown.parsed = Some(std::sync::Arc::new(winc_preview::markdown::parse(initial)));
+    app.preview.markdown.parsed = Some(std::sync::Arc::new(winc_markdown::parse(initial)));
     app.preview.markdown.checked = Some(app.editor.active().unwrap().revision);
     let before = initial.len();
     app.pointer.drag = crate::app::Drag::MarkdownText;

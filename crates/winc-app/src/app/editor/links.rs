@@ -6,7 +6,7 @@ use super::*;
 use crate::app::preview::markdown::local_target;
 use winc_editor::links::{Link, Target as LinkTarget, link_at, quoted_at};
 use winc_i18n::t;
-use winc_preview::markdown::syntax::WIKI;
+use winc_markdown::syntax::WIKI;
 use winc_syntax::TokenKind;
 
 /// 查找链接时一行最多读取的字符数；更长的行不查找。
@@ -300,7 +300,7 @@ impl App {
             return false;
         };
         let wanted = crate::app::preview::markdown::percent_decode(anchor).to_lowercase();
-        let md = winc_preview::markdown::parse(&text);
+        let md = winc_markdown::parse(&text);
         let Some(block) = (md.heading_keys().iter()).position(|key| key.as_ref() == Some(&wanted))
         else {
             return false;

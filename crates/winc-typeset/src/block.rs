@@ -135,7 +135,7 @@ impl Cx<'_, '_> {
             };
             let inline = Inline {
                 text: title.to_owned(),
-                runs: vec![winc_preview::markdown::Run {
+                runs: vec![winc_markdown::Run {
                     end: title.len(),
                     style: Style::default(),
                 }],

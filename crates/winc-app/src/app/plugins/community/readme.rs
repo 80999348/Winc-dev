@@ -195,7 +195,7 @@ impl App {
         winc_editor::background::spawn_blocking(move || {
             let parsed = doc
                 .fetch()
-                .map(|text| Arc::new(winc_preview::markdown::parse(&text)));
+                .map(|text| Arc::new(winc_markdown::parse(&text)));
             let event = PluginDocEvent::CommunityInlineReadme(doc, parsed);
             let _ = proxy.send_event(UserEvent::PluginDoc(Box::new(event)));
         });
@@ -204,7 +204,7 @@ impl App {
     pub(in crate::app) fn community_inline_readme_loaded(
         &mut self,
         doc: MarketDoc,
-        result: Result<Arc<winc_preview::markdown::Markdown>, CommunityError>,
+        result: Result<Arc<winc_markdown::Markdown>, CommunityError>,
     ) {
         let Some(entry) = self.settings.community_readme_cache.get_mut(&doc) else {
             return;

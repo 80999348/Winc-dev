@@ -1,5 +1,6 @@
 use super::{aligned_block, destination, escape};
-use crate::markdown::{self, Align, Block};
+use crate as markdown;
+use crate::{Align, Block};
 use pulldown_cmark::{Event, Parser, Tag};
 
 /// 写出的地址按 Markdown 读回来，要和原地址相同：地址以 `\` 结尾时不能吞掉右括号。

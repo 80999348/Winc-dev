@@ -4,7 +4,7 @@
 //! 公式块、折叠块、ATX/Setext 标题、单行分隔线、表格、引用与提示块、列表（含 0–3 格前导
 //! 空格与 ATX 闭合 `#`），以及段落、标题、引用、提示块、列表、代码块各自的拼法。
 
-use winc_preview::markdown::Alert;
+use winc_markdown::Alert;
 
 use super::BlockTarget;
 

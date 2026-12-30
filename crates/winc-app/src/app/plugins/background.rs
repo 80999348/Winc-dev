@@ -303,7 +303,7 @@ pub(in crate::app) fn command_input(
             .ok_or(limit)?;
         let source = std::borrow::Cow::<str>::from(rope.slice(..));
         let at = rope.char_to_byte(doc.selection.head.min(rope.len_chars()));
-        let block = winc_preview::markdown::syntax::fenced_code_at(&source, at)
+        let block = winc_markdown::syntax::fenced_code_at(&source, at)
             .ok_or(t!("settings-plugin-command-code-block-required"))?;
         let range = rope.byte_to_char(block.range.start)..rope.byte_to_char(block.range.end);
         let language = block

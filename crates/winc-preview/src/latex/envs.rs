@@ -380,10 +380,10 @@ fn split_rows(body: &str) -> Vec<Vec<&str>> {
     rows
 }
 
-/// 单元格 `\multicolumn{n}{…}{…}` 横跨的列数，不是时为 1。上限见 [`crate::convert::span`]。
+/// 单元格 `\multicolumn{n}{…}{…}` 横跨的列数，不是时为 1。上限见 [`winc_markdown::convert::span`]。
 fn multicolumn(cell: &str) -> usize {
     let rest = cell.trim().strip_prefix("\\multicolumn{");
-    crate::convert::span(rest.and_then(|rest| rest.split('}').next()))
+    winc_markdown::convert::span(rest.and_then(|rest| rest.split('}').next()))
 }
 
 /// 展开列格式的 `*{n}{…}` 时，达到这个列数（列）就不再重复：`*{n}{…}` 可以嵌套，不限制时

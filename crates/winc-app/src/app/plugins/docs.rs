@@ -274,7 +274,7 @@ pub enum PluginDocEvent {
     /// 市场内联文档的来源及解析结果。
     CommunityInlineReadme(
         MarketDoc,
-        Result<Arc<winc_preview::markdown::Markdown>, community::CommunityError>,
+        Result<Arc<winc_markdown::Markdown>, community::CommunityError>,
     ),
     /// 在阅读标签中显示已读入内存的更新日志：标题、文字，以及是否属于「全部更新」。
     Changelog {
@@ -457,7 +457,7 @@ impl App {
         let parsed = [PluginDoc::Readme, PluginDoc::Overview]
             .into_iter()
             .find_map(|kind| read_doc_within(plugin.docs.get(kind)?, doc_limit(kind)).ok())
-            .map(|text| Arc::new(winc_preview::markdown::parse(&text)));
+            .map(|text| Arc::new(winc_markdown::parse(&text)));
         if self.settings.local_readme_cache.len() >= 16 {
             self.settings.local_readme_cache.clear();
         }
@@ -468,7 +468,7 @@ impl App {
     pub(crate) fn local_plugin_readme(
         &self,
         index: usize,
-    ) -> Option<&Arc<winc_preview::markdown::Markdown>> {
+    ) -> Option<&Arc<winc_markdown::Markdown>> {
         let plugin = self.plugin_at(index)?;
         self.settings
             .local_readme_cache

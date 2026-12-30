@@ -4,7 +4,7 @@
 use super::*;
 use crate::app::NoticeKind;
 use crate::app::input::context_menu::MenuTarget;
-use winc_preview::markdown::syntax::WIKI;
+use winc_markdown::syntax::WIKI;
 
 /// 正文链接无法打开的原因。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

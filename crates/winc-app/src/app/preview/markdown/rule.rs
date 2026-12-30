@@ -4,7 +4,7 @@
 //! 离开这一行，与 `/` 菜单插入的分隔线一致。
 
 use super::*;
-use winc_preview::markdown::Block;
+use winc_markdown::Block;
 
 impl App {
     /// 光标在分隔线那一行的行尾时按回车：在其下另起一段，光标落到新的一段。这一行是不是分隔线

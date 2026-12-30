@@ -8,7 +8,7 @@
 use std::ops::Range;
 
 use winc_core::{Change, EditKind, Lines, Selection, Transaction};
-use winc_preview::markdown::ListItems;
+use winc_markdown::ListItems;
 
 use super::rewrite::{Source, body_end, line_start, missing_breaks, next_block_start};
 use super::{Element, can_insert};

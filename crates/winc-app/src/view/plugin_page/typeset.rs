@@ -53,7 +53,7 @@ pub(super) fn lay(
     let app = measure.app;
     let p = &*app.palette;
     // 排版引擎按路径索引，只有排版时才转换标识，只提供尺寸。
-    let mut images = HashMap::new();
+    let mut images: HashMap<std::path::PathBuf, winc_typeset::ImageState> = HashMap::new();
     let mut refs = HashMap::new();
     for image in job.images {
         if let Some(id) = app.page_image_id(measure.doc, &image.source) {
@@ -66,24 +66,18 @@ pub(super) fn lay(
                         height,
                         density,
                         ..
-                    } => ImageSlot::Ready {
+                    } => winc_typeset::ImageState::Ready {
                         width: *width,
                         height: *height,
                         density: *density,
-                        picture: None,
-                        pixels: Vec::new(),
-                        drawing: Vec::new(),
                     },
                     // 未解码时保留可见占位，进入视口才请求图片。
-                    ImageSlot::Loading => ImageSlot::Ready {
+                    ImageSlot::Loading => winc_typeset::ImageState::Ready {
                         width: job.size.ceil() as u32,
                         height: job.size.ceil() as u32,
                         density: 1,
-                        picture: None,
-                        pixels: Vec::new(),
-                        drawing: Vec::new(),
                     },
-                    ImageSlot::Failed => ImageSlot::Failed,
+                    ImageSlot::Failed => winc_typeset::ImageState::Failed,
                 };
                 images.insert(path.clone(), size);
             }

@@ -3,7 +3,7 @@
 //! 收起的块不排版，见 `laid::hidden_blocks`；光标所在的一节始终显示。
 
 use super::*;
-use winc_preview::markdown::{Block, Inline, slug};
+use winc_markdown::{Block, Inline, slug};
 
 /// 返回 `parsed` 中锚点 `key`（已解码，小写）所在的顶层块的序号，收起的一节和折叠块中的同样
 /// 查找。没有时为 `None`。

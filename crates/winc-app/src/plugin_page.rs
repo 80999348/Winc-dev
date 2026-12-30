@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use cpui_render::{Font, Rect};
 use winc_editor::DocumentId;
-use winc_preview::markdown::Block;
+use winc_markdown::Block;
 use winc_typeset::{LaidBlock, Memo};
 
 mod bars;

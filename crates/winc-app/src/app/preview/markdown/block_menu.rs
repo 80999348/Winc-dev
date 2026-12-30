@@ -14,7 +14,7 @@ use std::rc::Rc;
 
 use winc_core::{Change, EditKind, Lines, Selection, Transaction};
 use winc_i18n::t;
-use winc_preview::markdown::{Alert, Block, IMAGE_MARK, Inline, Item, ListItems, Markdown};
+use winc_markdown::{Alert, Block, IMAGE_MARK, Inline, Item, ListItems, Markdown};
 
 use super::drag::Element;
 use super::drag::rewrite::{Edit, Source, TextMove, body_end, line_start};
@@ -412,7 +412,7 @@ impl App {
 
     /// 把 Markdown 块原文写入剪贴板；包含表格时一并写入富文本 HTML 以便粘贴到 Office。
     fn copy_markdown_block_text(&mut self, text: String) -> bool {
-        let html = winc_preview::markdown::to_html::markdown_source_table_html(&text);
+        let html = winc_markdown::to_html::markdown_source_table_html(&text);
         self.set_clipboard_code(text, html, false)
     }
 
@@ -653,7 +653,7 @@ impl App {
         let verify = md.cost.is_some_and(|cost| cost <= INLINE_PARSE);
         if verify && let Some(before) = md.parsed.as_deref() {
             let text = after.to_string();
-            let reparsed = winc_preview::markdown::parse(&text).with_blank_lines(&text);
+            let reparsed = winc_markdown::parse(&text).with_blank_lines(&text);
             if !expect.accepts(before, &reparsed) {
                 self.flash(t!("preview-markdown-drop-restructures"));
                 return false;

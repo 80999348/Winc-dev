@@ -1,4 +1,4 @@
-use winc_preview::markdown::{parse, split_list_items};
+use winc_markdown::{parse, split_list_items};
 
 use super::{InsertSide, TextInsert, plan_block_insert, plan_list_item_insert};
 

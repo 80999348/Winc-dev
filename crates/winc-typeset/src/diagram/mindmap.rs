@@ -4,7 +4,7 @@
 //! 尺寸都是逻辑像素，`s` 是排版用的字号。
 
 use cpui_render::{Color, Rect, Stroke};
-use winc_preview::markdown::mermaid::{MindShape, Mindmap, Shape};
+use winc_markdown::mermaid::{MindShape, Mindmap, Shape};
 
 use super::super::math::polyline;
 use super::super::{Cx, Item};

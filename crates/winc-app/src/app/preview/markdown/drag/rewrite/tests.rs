@@ -1,5 +1,5 @@
 use super::*;
-use winc_preview::markdown::{parse, split_list_items};
+use winc_markdown::{parse, split_list_items};
 
 /// 按解析结果给出各顶层块的字节范围，与预览拖动时所用的范围相同。
 fn ranges(text: &str) -> Vec<Range<usize>> {

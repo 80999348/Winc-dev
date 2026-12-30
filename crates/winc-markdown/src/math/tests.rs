@@ -47,11 +47,11 @@ fn deep_nesting_stops_and_shows_the_rest_as_is() {
 
 #[test]
 fn blockquote_math_array_position_text_escapes_and_scripted_mathbb() {
-    let md = crate::markdown::parse("> $$\n> a\n> - b\n> $$\n");
-    let crate::markdown::Block::Quote(_, inner) = &md.blocks[0] else {
+    let md = crate::parse("> $$\n> a\n> - b\n> $$\n");
+    let crate::Block::Quote(_, inner) = &md.blocks[0] else {
         panic!("expected blockquote");
     };
-    let crate::markdown::Block::Math(tex, _) = &inner[0] else {
+    let crate::Block::Math(tex, _) = &inner[0] else {
         panic!("expected block math inside blockquote, got {:?}", inner);
     };
     assert!(tex.contains("- b"), "{tex}");

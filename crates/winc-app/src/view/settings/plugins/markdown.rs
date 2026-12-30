@@ -1,4 +1,4 @@
-//! 基于 `winc_preview::markdown::Markdown` 的插件详情内联渲染器（带单槽位预排版缓存）。
+//! 基于 `winc_markdown::Markdown` 的插件详情内联渲染器（带单槽位预排版缓存）。
 //!
 //! 文档在后台线程解析为 [`Markdown`]，主线程仅在文档指针、可用宽度或字号变化时执行一次
 //! 折行与表格列宽测量，结果存入单槽位 [`CachedMdLayout`]；后续滚轮、悬停与过渡帧直接按视口
@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use cpui_render::{Font, Frame, Rect};
-use winc_preview::markdown::{Block, IMAGE_MARK, Inline, Markdown};
+use winc_markdown::{Block, IMAGE_MARK, Inline, Markdown};
 
 use super::super::label;
 use crate::app::App;

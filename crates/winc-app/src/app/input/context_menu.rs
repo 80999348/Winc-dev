@@ -1136,7 +1136,7 @@ impl MarkdownMenuLink {
             .then(|| app.resolve_link_path(raw_url))
             .flatten();
         let url = raw_url
-            .strip_prefix(winc_preview::markdown::syntax::WIKI)
+            .strip_prefix(winc_markdown::syntax::WIKI)
             .unwrap_or(raw_url);
         Some(Self {
             text,
@@ -1149,7 +1149,7 @@ impl MarkdownMenuLink {
 impl App {
     /// 将链接地址（含维基链接和相对/本地路径）解析为目标文件路径；外链或页内锚点返回 `None`。
     pub(in crate::app) fn resolve_link_path(&self, url: &str) -> Option<PathBuf> {
-        if let Some(name) = url.strip_prefix(winc_preview::markdown::syntax::WIKI) {
+        if let Some(name) = url.strip_prefix(winc_markdown::syntax::WIKI) {
             return self.wiki_target(name);
         }
         let doc = self.editor.active()?.path.as_deref()?;

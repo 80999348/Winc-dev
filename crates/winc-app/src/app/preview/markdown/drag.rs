@@ -12,7 +12,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use cpui_render::Rect;
-use winc_preview::markdown::{Block, ListItems, Markdown, split_list_items};
+use winc_markdown::{Block, ListItems, Markdown, split_list_items};
 
 use crate::app::animation::Clock;
 use crate::app::input::context_menu::MenuTarget;
@@ -777,7 +777,7 @@ impl MarkdownPreview {
 /// 返回顶层无序列表或有序列表的项范围（相对顶层块，字节）。
 ///
 /// 只处理顶层列表：嵌套在列表项里的列表不是顶层块。有序列表的起始编号和分隔符必须与解析
-/// 结果一致；标记位数变化由 [`winc_preview::markdown::OrderedList::renumber`] 调整续行缩进。
+/// 结果一致；标记位数变化由 [`winc_markdown::OrderedList::renumber`] 调整续行缩进。
 fn load_list_items(app: &App, block: usize) -> Option<ListItems> {
     let md = &app.preview.markdown;
     let parsed = md.parsed.as_ref()?;

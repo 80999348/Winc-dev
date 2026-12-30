@@ -48,7 +48,7 @@ impl App {
             doc.selection.to().min(chars),
         );
         let selected = rope.slice(from..to).to_string();
-        let table = winc_preview::markdown::cells::from_tsv(content).filter(|_| from == to);
+        let table = winc_markdown::cells::from_tsv(content).filter(|_| from == to);
         let link = is_url(url)
             && !selected.is_empty()
             && !selected.contains(['\n', '`'])
@@ -62,7 +62,7 @@ impl App {
             return Some(spot.block(&table));
         }
         let text = if image { "" } else { selected.as_str() };
-        Some(winc_preview::markdown::paragraph::link(text, Some(url), image).0)
+        Some(winc_markdown::paragraph::link(text, Some(url), image).0)
     }
 
     /// 返回 Markdown 中粘贴剪贴板 HTML 时写成的 Markdown；不在 Markdown 正文位置、HTML 没有结构，
@@ -75,7 +75,7 @@ impl App {
         }
         let spot = self.prose_spot()?;
         let html = self.clipboard.html()?;
-        let converted = winc_preview::markdown::from_html::from_html(&html);
+        let converted = winc_markdown::from_html::from_html(&html);
         if !converted.rich || cut_short(&converted.plain, text) {
             return None;
         }
@@ -112,7 +112,7 @@ impl App {
         let (from, line) = (rope.char_to_byte(from), rope.char_to_line(from));
         let start = rope.line_to_byte(line);
         let before = rope.byte_slice(start..from).to_string();
-        if winc_preview::markdown::paragraph::in_code(&before) {
+        if winc_markdown::paragraph::in_code(&before) {
             return None;
         }
         // 有当前版本的解析结果时按其判断所在的块，否则只按之前的围栏行判断代码块。

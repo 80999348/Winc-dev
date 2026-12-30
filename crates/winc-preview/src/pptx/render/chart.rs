@@ -2,7 +2,7 @@
 
 use std::fmt::Write as _;
 
-use crate::convert::html_attr;
+use winc_markdown::convert::html_attr;
 use crate::ooxml::ChartData;
 
 use super::super::theme::{BoxTransform, Rgba, contrast_text, svg_rgba};

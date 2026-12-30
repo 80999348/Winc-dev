@@ -4,6 +4,7 @@
 //! 这里只描述内容，不涉及字号、颜色和坐标。解析在后台线程进行，每个顶层块带内容哈希，未变化的
 //! 块沿用上次的排版结果。HTML 只认常见的标签：其余去掉标签、只留文字，HTML 注释不显示。
 
+pub mod convert;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
@@ -895,7 +896,7 @@ impl Builder<'_> {
         self.inline = Some((leaf, Inline::default()));
     }
 
-    pub(super) fn start_link(&mut self, url: String, title: Option<String>) {
+    pub(crate) fn start_link(&mut self, url: String, title: Option<String>) {
         let inline = self.inline();
         inline.links.push(url);
         if let Some(title) = title.filter(|t| !t.is_empty()) {
@@ -913,7 +914,7 @@ impl Builder<'_> {
     }
 
     /// 加入一张图片，`at` 是其原文的开头（`![` 或 `<img` 处）。
-    pub(super) fn push_image_at(&mut self, image: Image, at: usize) {
+    pub(crate) fn push_image_at(&mut self, image: Image, at: usize) {
         self.resolve_soft(Some(IMAGE_MARK));
         let style = self.style();
         let inline = self.inline();
@@ -1064,7 +1065,7 @@ impl Builder<'_> {
 
 /// 计算顶层块及其对应原文的哈希：只改了标记（列表记号、缩进）时内容不变，块里记下的
 /// 原文位置却变了，因此将原文一并计入。
-pub(super) fn block_hash(block: &Block, source: Option<&str>) -> u64 {
+pub(crate) fn block_hash(block: &Block, source: Option<&str>) -> u64 {
     let mut hasher = DefaultHasher::new();
     block.hash(&mut hasher);
     source.hash(&mut hasher);
@@ -1133,7 +1134,7 @@ fn heading_level(level: HeadingLevel) -> u8 {
 }
 
 /// 中日韩文字和全角标点。
-pub(crate) fn is_cjk(c: char) -> bool {
+pub fn is_cjk(c: char) -> bool {
     matches!(c as u32,
         0x2E80..=0x9FFF | 0xAC00..=0xD7AF | 0xF900..=0xFAFF | 0xFE30..=0xFE4F | 0xFF00..=0xFFEF
         | 0x20000..=0x2FA1F)
@@ -1211,7 +1212,7 @@ mod source;
 pub mod syntax;
 mod table_math;
 mod toc;
-pub(crate) use html::named_entity;
+pub use html::named_entity;
 use source::locate;
 use syntax::{link_url, options};
 pub mod math;

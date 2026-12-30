@@ -6,7 +6,7 @@
 //! 各插一个「边框点」，框外的点排不进来；边框点按子图对齐成一条竖线，框就不会遮住别的节点。
 //! 层与层之间按子图开始、结束的地方多留出框的边距和标题。
 
-use winc_preview::markdown::mermaid::{Dir, Flow};
+use winc_markdown::mermaid::{Dir, Flow};
 
 use super::Label;
 
@@ -934,7 +934,7 @@ fn crossings(layers: &[Vec<usize>], vs: &[Vertex], pos: &[f32]) -> usize {
 #[cfg(test)]
 #[test]
 fn long_chain_bounds_ranks_and_vertices() {
-    use winc_preview::markdown::mermaid::{Edge, Head, Line, Node, Shape};
+    use winc_markdown::mermaid::{Edge, Head, Line, Node, Shape};
     let n = 500;
     let nodes: Vec<Node> = (0..n)
         .map(|i| Node {

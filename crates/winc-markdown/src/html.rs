@@ -1,4 +1,4 @@
-//! 文件里写的 HTML：按 GFM 中 README 的常见用法识别一部分标签（见 [`crate::markdown`] 的说明），
+//! 文件里写的 HTML：按 GFM 中 README 的常见用法识别一部分标签（见 [`crate`] 的说明），
 //! 其余标签移除，只保留文字。
 
 use pulldown_cmark::TagEnd;
@@ -528,7 +528,7 @@ fn collapse(text: &str) -> String {
 ///
 /// 只收常用于正文排版的一部分（引号、破折号、空格、常用符号），名字依据 HTML 标准的命名
 /// 字符引用表。
-pub(crate) fn named_entity(name: &str) -> Option<char> {
+pub fn named_entity(name: &str) -> Option<char> {
     Some(match name {
         "amp" => '&',
         "lt" => '<',
@@ -651,8 +651,8 @@ fn tag_colors(tag: &str, allow_color_attr: bool) -> (Option<[u8; 4]>, Option<[u8
                 })
                 .map_or(value, |i| value[..i].trim_end());
             match key.trim().to_ascii_lowercase().as_str() {
-                "color" => fg = crate::svg::syntax::color(value).or(fg),
-                "background-color" | "background" => bg = crate::svg::syntax::color(value).or(bg),
+                "color" => fg = winc_color::color(value).or(fg),
+                "background-color" | "background" => bg = winc_color::color(value).or(bg),
                 _ => {}
             }
         }
@@ -662,9 +662,9 @@ fn tag_colors(tag: &str, allow_color_attr: bool) -> (Option<[u8; 4]>, Option<[u8
         && let Some(raw) = attribute(tag, "color")
     {
         let value = raw.trim();
-        fg = crate::svg::syntax::color(value).or_else(|| {
+        fg = winc_color::color(value).or_else(|| {
             (value.len() == 6 && value.bytes().all(|b| b.is_ascii_hexdigit()))
-                .then(|| crate::svg::syntax::color(&format!("#{value}")))
+                .then(|| winc_color::color(&format!("#{value}")))
                 .flatten()
         });
     }

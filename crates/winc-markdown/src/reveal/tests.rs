@@ -1,7 +1,7 @@
 //! `reveal` 的测试：只显示光标所在元素的标记，续行去掉容器的标记。
 
 use super::*;
-use crate::markdown::parse;
+use crate::parse;
 
 #[test]
 fn continuation_lines_drop_container_markers() {

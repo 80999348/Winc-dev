@@ -1,12 +1,12 @@
-//! mermaid 图的布局与绘制；解析见 `winc_preview::markdown::mermaid`。
+//! mermaid 图的布局与绘制；解析见 `winc_markdown::mermaid`。
 //!
 //! 配色由预览的背景色和正文颜色按比例混合得出（见 `Look`）。流程图采用分层布局：去除环后按最长
 //! 路径分层，跨层的连线插入虚节点，连线文字占用其中一个虚节点；逐层按邻居的平均位置排序以减少
 //! 交叉，再按邻居对齐确定横坐标。时序图、饼图见子模块。坐标单位均为逻辑像素。
 
 use cpui_render::{Color, Font, Rect, Stroke};
-use winc_preview::markdown::mermaid::{self, Diagram, Dir, Edge, Flow, Head, Line, Shape};
-use winc_preview::markdown::{Align, Inline, Run, Style};
+use winc_markdown::mermaid::{self, Diagram, Dir, Edge, Flow, Head, Line, Shape};
+use winc_markdown::{Align, Inline, Run, Style};
 
 use super::math::polyline;
 use super::memo::Piece;
@@ -650,7 +650,7 @@ impl Cx<'_, '_> {
         look: Look,
         out: &mut Vec<Item>,
     ) -> Option<(f32, f32)> {
-        use winc_preview::markdown::mermaid::{Group, Node, Shape};
+        use winc_markdown::mermaid::{Group, Node, Shape};
 
         let independent: Vec<(usize, Dir)> = f
             .groups

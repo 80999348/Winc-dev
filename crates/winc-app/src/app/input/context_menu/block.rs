@@ -4,7 +4,7 @@
 //! 在这里。块把手菜单全部不显示快捷键。
 
 use winc_i18n::t;
-use winc_preview::markdown::Alert;
+use winc_markdown::Alert;
 
 use super::*;
 use crate::app::preview::markdown::BlockTarget;

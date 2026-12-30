@@ -11,7 +11,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use cpui_render::{Rect, Stroke};
-use winc_preview::markdown::Inline;
+use winc_markdown::Inline;
 
 use super::{Cx, Flow, Item, Para, Span};
 

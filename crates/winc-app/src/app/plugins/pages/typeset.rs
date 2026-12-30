@@ -4,7 +4,7 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-use winc_preview::markdown::{Align, Block, Inline, Run, Style, parse_bounded_at, storage};
+use winc_markdown::{Align, Block, Inline, Run, Style, parse_bounded_at, storage};
 
 use crate::app::preview::markdown::laid::has_toggles;
 

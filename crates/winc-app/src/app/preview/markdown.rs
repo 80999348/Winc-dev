@@ -17,7 +17,7 @@ use winc_i18n::t;
 use winc_preview::epub::TocEntry;
 use winc_preview::image::{self, Picture, Pixels};
 use winc_preview::latex::LineMap;
-use winc_preview::markdown::{self, Markdown};
+use winc_markdown::{self, Markdown};
 use winc_preview::svg;
 
 use super::images::system_glyphs;
@@ -83,7 +83,75 @@ enum Done {
     Undrawn(u64, PathBuf, (u32, u32)),
 }
 
-pub(crate) use winc_typeset::ImageSlot;
+/// 图片槽位的状态：排版层只读取宽高和密度，解码后的图片与像素留在应用层。
+#[derive(Debug, Clone)]
+pub(crate) enum ImageSlot {
+    /// 正在后台读取。
+    Loading,
+    /// 已读取的图片。
+    Ready {
+        width: u32,
+        height: u32,
+        density: u32,
+        picture: Option<Arc<Picture>>,
+        pixels: Vec<Arc<Pixels>>,
+        drawing: Vec<(u32, u32)>,
+    },
+    /// 无法读取（文件不存在或格式不支持）：显示替代文字。
+    Failed,
+}
+
+/// Markdown 预览的图片槽位表；用本地包装类型实现排版层的查询接口。
+#[derive(Default)]
+pub(crate) struct ImageSlots(HashMap<PathBuf, ImageSlot>);
+
+impl std::ops::Deref for ImageSlots {
+    type Target = HashMap<PathBuf, ImageSlot>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for ImageSlots {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.0
+    }
+}
+
+impl<'a> IntoIterator for &'a ImageSlots {
+    type Item = (&'a PathBuf, &'a ImageSlot);
+    type IntoIter = std::collections::hash_map::Iter<'a, PathBuf, ImageSlot>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
+impl<'a> IntoIterator for &'a mut ImageSlots {
+    type Item = (&'a PathBuf, &'a mut ImageSlot);
+    type IntoIter = std::collections::hash_map::IterMut<'a, PathBuf, ImageSlot>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter_mut()
+    }
+}
+
+impl winc_typeset::ImageLookup for ImageSlots {
+    fn get(&self, path: &Path) -> Option<winc_typeset::ImageState> {
+        self.0.get(path).map(|slot| match slot {
+            ImageSlot::Loading => winc_typeset::ImageState::Loading,
+            ImageSlot::Failed => winc_typeset::ImageState::Failed,
+            ImageSlot::Ready {
+                width,
+                height,
+                density,
+                ..
+            } => winc_typeset::ImageState::Ready {
+                width: *width,
+                height: *height,
+                density: *density,
+            },
+        })
+    }
+}
 
 /// 可编辑的预览中光标所在的叶子块（见 [`Markdown::leaves`]），该块显示原文。
 ///
@@ -197,7 +265,7 @@ pub(crate) struct MarkdownPreview {
     /// 是否变了（见 [`laid::Laid::source`]）。
     pub(crate) parse_serial: usize,
     /// 标题编号和它所依据的解析结果的序号，见 [`App::heading_numbers`]。
-    numbers: Option<(usize, Arc<markdown::numbers::HeadingNumbers>)>,
+    numbers: Option<(usize, Arc<winc_markdown::numbers::HeadingNumbers>)>,
     /// 标题列表中的标题，文字或编号的设置变化后重新整理。
     pub(crate) toc_titles: Option<TocTitles>,
     /// LaTeX 原文各行在转换出的 Markdown 中的位置；Markdown 为 `None`。
@@ -207,7 +275,7 @@ pub(crate) struct MarkdownPreview {
     /// 正在后台解析的版本号（`revision`）。
     pending: Option<u64>,
     /// 最近一次解析所用的选项，见 [`App::markdown_options`]。
-    options: markdown::Options,
+    options: winc_markdown::Options,
     /// 最近一次解析当前文档所用的时间（含拼接整段文字）；尚未解析过时为 `None`。
     ///
     /// 决定可编辑的预览是否在界面线程上解析，见 [`INLINE_PARSE`]。
@@ -219,7 +287,7 @@ pub(crate) struct MarkdownPreview {
     /// 排版缓存，见 `winc_typeset::Memo`。
     pub memo: crate::app::preview::markdown::laid::Memo,
     /// 用到的图片，键为解析后的本地路径。
-    pub images: HashMap<PathBuf, ImageSlot>,
+    pub images: ImageSlots,
     /// 各图片在文件中写的地址，键同 `images`：解码后的图片释放之后据此重新读取。
     pub(crate) urls: HashMap<PathBuf, String>,
     /// docx 包中的图片：键与 `images` 相同（按文档所在目录解析后的路径），值是图片文件的
@@ -465,13 +533,13 @@ impl Default for MarkdownPreview {
             lines: None,
             checked: None,
             pending: None,
-            options: markdown::Options::default(),
+            options: winc_markdown::Options::default(),
             cost: None,
             scrolls: HashMap::new(),
             layout: None,
             last_table: None,
             memo: Default::default(),
-            images: HashMap::new(),
+            images: ImageSlots::default(),
             urls: HashMap::new(),
             embedded: HashMap::new(),
             failed: None,
@@ -652,11 +720,11 @@ impl App {
     /// 设置中的解析选项：软换行的显示方式（`markdown.strictLineBreaks`）和 front matter 的排法
     /// （`markdown.frontVertical`）。与上次解析所用的不同时作废解析结果，下一次绘制前按新的选项
     /// 重新解析。
-    fn markdown_options(&mut self) -> markdown::Options {
-        let wanted = markdown::Options {
+    fn markdown_options(&mut self) -> winc_markdown::Options {
+        let wanted = winc_markdown::Options {
             soft_breaks: match self.config.markdown_strict_breaks {
-                Some(true) => markdown::SoftBreaks::Joined,
-                _ => markdown::SoftBreaks::Lines,
+                Some(true) => winc_markdown::SoftBreaks::Joined,
+                _ => winc_markdown::SoftBreaks::Lines,
             },
             front_vertical: self.config.markdown_front_vertical == Some(true),
         };
@@ -731,10 +799,10 @@ impl App {
                 let result = match kind {
                     winc_editor::Unsupported::Epub => winc_preview::epub::load(&path).map(|b| {
                         let contents = Some(Arc::from(b.contents));
-                        (markdown::parse(&b.markdown), b.media, contents)
+                        (winc_markdown::parse(&b.markdown), b.media, contents)
                     }),
                     _ => winc_preview::docx::load(&path)
-                        .map(|c| (markdown::parse(&c.markdown), c.media, None)),
+                        .map(|c| (winc_markdown::parse(&c.markdown), c.media, None)),
                 };
                 if sender.send(Done::Converted(id, revision, result)).is_ok()
                     && let Some(proxy) = proxy
@@ -762,16 +830,16 @@ impl App {
             let text = reading.map_or_else(|| rope.to_string(), |text| text.to_string());
             let (parsed, lines) = if kind == Some(PreviewKind::Latex) {
                 let converted = winc_preview::latex::to_markdown(&text);
-                (markdown::parse(&converted.markdown), Some(converted.map))
+                (winc_markdown::parse(&converted.markdown), Some(converted.map))
             } else if kind == Some(PreviewKind::Mermaid) {
-                let fenced = winc_preview::markdown::mermaid::to_markdown(&text);
-                (markdown::parse(&fenced), None)
+                let fenced = winc_markdown::mermaid::to_markdown(&text);
+                (winc_markdown::parse(&fenced), None)
             } else if edited {
                 // 块之间多出的空行显示为空段落，与可编辑的预览在界面线程上的解析一致。
-                let parsed = markdown::parse_with(&text, options);
+                let parsed = winc_markdown::parse_with(&text, options);
                 (parsed.with_blank_lines(&text), None)
             } else {
-                (markdown::parse_with(&text, options), None)
+                (winc_markdown::parse_with(&text, options), None)
             };
             let done = Done::Parsed(id, revision, parsed, started.elapsed(), lines);
             if sender.send(done).is_ok()
@@ -839,7 +907,7 @@ impl App {
         }
         let started = std::time::Instant::now();
         let text = rope.to_string();
-        let parsed = markdown::parse_with(&text, options).with_blank_lines(&text);
+        let parsed = winc_markdown::parse_with(&text, options).with_blank_lines(&text);
         md.cost = Some(started.elapsed());
         md.pending = None;
         md.checked = Some(revision);

@@ -1,6 +1,6 @@
 //! 可编辑预览中光标在表格内时的组合键：增删行、单元格内换行、离开表格另起一段。
 
-use winc_preview::markdown::cells;
+use winc_markdown::cells;
 
 use super::*;
 

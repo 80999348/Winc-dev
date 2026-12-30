@@ -105,7 +105,7 @@ fn contents_items(headings: &[(u8, String, String)], numbers: &[Option<Box<str>>
 
 #[cfg(test)]
 mod tests {
-    use crate::markdown::{Block, parse};
+    use crate::{Block, parse};
 
     #[test]
     fn toc_deduplicates_heading_anchors_and_keeps_inline_wiki_toc_paragraphs() {

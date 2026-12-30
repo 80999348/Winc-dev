@@ -81,16 +81,16 @@ impl Cx<'_, '_> {
         body <= raw.parsed_end
             && raw.block.get(raw.leaf.start..body).is_some_and(|prefix| {
                 !prefix.contains(['\n', '\r'])
-                    && winc_preview::markdown::enter::has_list_marker(prefix)
+                    && winc_markdown::enter::has_list_marker(prefix)
             })
     }
 
     /// 返回光标所在的表格（`rows` 是解析出的各行）里光标所在的单元格。
     ///
-    /// 按现在的原文切分（见 `winc_preview::markdown::cells`）；光标在表头下面那一行上、原文的
+    /// 按现在的原文切分（见 `winc_markdown::cells`）；光标在表头下面那一行上、原文的
     /// 行数或列数与解析结果对不上（加了一行、一列还没解析）时为 `None`，整张表显示原文。
     pub(super) fn live_cell(&self, rows: &[Vec<Inline>]) -> Option<LiveCell> {
-        use winc_preview::markdown::cells;
+        use winc_markdown::cells;
         let raw = self.raw.as_ref()?;
         let text = raw.block.get(raw.leaf.clone())?;
         let delimiter = text
@@ -351,7 +351,7 @@ impl Cx<'_, '_> {
         let caret = raw.caret;
         for (i, line) in text.split('\n').enumerate() {
             let skip = if i > 0 {
-                winc_preview::markdown::cells::strip_quote_prefix(line, depth).0
+                winc_markdown::cells::strip_quote_prefix(line, depth).0
             } else {
                 0
             };

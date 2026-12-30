@@ -11,7 +11,7 @@ homepage.workspace = true
 [dependencies]
 winc-config.workspace = true
 winc-i18n.workspace = true
-winc-preview.workspace = true
+winc-xml.workspace = true
 winit.workspace = true
 
 [dev-dependencies]

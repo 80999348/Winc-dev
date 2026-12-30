@@ -9,12 +9,12 @@ use std::sync::Arc;
 
 use cpui_render::{Color, Direction, Font, FontKind, Rect};
 use winc_core::text::shaping::needs_shaping;
-use winc_preview::markdown::{Align, IMAGE_MARK, Inline, Length, Style};
+use winc_markdown::{Align, IMAGE_MARK, Inline, Length, Style};
 
 use super::math::MathBox;
 use super::words;
 use super::{Cx, Flow, Item, Para, Span, TextSlice};
-use crate::ImageSlot;
+use crate::ImageState;
 
 /// 行内文字拆出的一个单位（一个字、图片、行内代码两边的留白）。
 /// 查找 emoji 序列的起点时向前看的字符数上限（个）：Unicode 推荐的 emoji 序列最长 10 个
@@ -206,7 +206,7 @@ impl Cx<'_, '_> {
     /// 无法显示（读不了、下载不了、不让联网）时返回 `None`；还在读时大小为 0。
     fn image(
         &mut self,
-        image: &winc_preview::markdown::Image,
+        image: &winc_markdown::Image,
         room: f32,
     ) -> Option<(PathBuf, f32, f32)> {
         // `<picture>` 给深色外观配了图时，深色主题用它。
@@ -216,14 +216,13 @@ impl Cx<'_, '_> {
         };
         let path = (self.image_path)(url)?;
         let (width, height) = match self.images.get(&path) {
-            Some(ImageSlot::Ready {
+            Some(ImageState::Ready {
                 width,
                 height,
                 density,
-                ..
-            }) => (*width / (*density).max(1), *height / (*density).max(1)),
-            Some(ImageSlot::Failed) => return None,
-            Some(ImageSlot::Loading) => return Some((path, 0.0, 0.0)),
+            }) => (width / density.max(1), height / density.max(1)),
+            Some(ImageState::Failed) => return None,
+            Some(ImageState::Loading) => return Some((path, 0.0, 0.0)),
             None => {
                 self.wanted.push((path.clone(), url.clone()));
                 return Some((path, 0.0, 0.0));

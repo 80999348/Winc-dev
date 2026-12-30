@@ -2,7 +2,7 @@
 //!
 //! 坐标在布局的方向里计算（见 [`Plan`]），最后按图的方向换成屏幕坐标。
 
-use winc_preview::markdown::mermaid::{Dir, Flow, Head, Shape};
+use winc_markdown::mermaid::{Dir, Flow, Head, Shape};
 
 use super::rank::{Plan, Route};
 use super::{Label, Point};

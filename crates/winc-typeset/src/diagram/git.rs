@@ -4,7 +4,7 @@
 //! 往下（或从下往上）时时间为纵坐标。坐标和尺寸都是逻辑像素，`s` 是排版用的字号。
 
 use cpui_render::{Color, Rect, Stroke};
-use winc_preview::markdown::mermaid::{CommitKind, Dir, Git};
+use winc_markdown::mermaid::{CommitKind, Dir, Git};
 
 use super::super::math::polyline;
 use super::super::{Cx, Item};

@@ -95,7 +95,7 @@ pub(crate) struct Laid {
     /// 排版时保留了排版结果的范围（见 [`Near`]）；文档不长、全部保留时为 `None`。
     pub(crate) near: Option<Near>,
     /// 各顶层块作为标题时下面可以收起的一节（见 `Markdown::sections`）。
-    pub(crate) sections: Vec<Option<winc_preview::markdown::Section>>,
+    pub(crate) sections: Vec<Option<winc_markdown::Section>>,
     /// 分节信息适用的解析序号，局部编辑未改变标题和块数时随解析结果更新。
     pub(crate) sections_source: usize,
 }
@@ -439,7 +439,7 @@ pub(crate) fn keep_caret_still(app: &mut App, still: Option<(usize, f32)>, laid:
 /// 收起的标题下面不显示的顶层块：`folded` 是收起的标题，光标在 `caret` 块时它所在的一节
 /// 始终显示。
 pub(crate) fn hidden_blocks(
-    sections: &[Option<winc_preview::markdown::Section>],
+    sections: &[Option<winc_markdown::Section>],
     folded: Option<&HashSet<String>>,
     caret: Option<usize>,
 ) -> Vec<bool> {
@@ -467,10 +467,10 @@ pub(crate) fn hidden_blocks(
 pub(crate) fn lay_out(
     app: &mut App,
     frame: &mut Frame<'_>,
-    parsed: &winc_preview::markdown::Markdown,
+    parsed: &winc_markdown::Markdown,
     key: Key,
     source: usize,
-    sections: Vec<Option<winc_preview::markdown::Section>>,
+    sections: Vec<Option<winc_markdown::Section>>,
     live: Option<&crate::app::preview::markdown::LiveLeaf>,
     reuse: Vec<BlockEntry>,
     later: Option<Later<'_>>,
@@ -633,7 +633,7 @@ pub(crate) fn lay_out(
 /// 返回各顶层块在当前文字中的范围：解析结果中的范围按光标所在块的增减换算，该块换成现在的
 /// 范围。
 fn current_ranges(
-    parsed: &winc_preview::markdown::Markdown,
+    parsed: &winc_markdown::Markdown,
     live: Option<&crate::app::preview::markdown::LiveLeaf>,
 ) -> Vec<std::ops::Range<usize>> {
     let drift = live.map_or(winc_typeset::Drift::NONE, |live| live.drift);
@@ -666,7 +666,7 @@ impl Laid {
         &mut self,
         app: &mut App,
         frame: &mut Frame<'_>,
-        parsed: &winc_preview::markdown::Markdown,
+        parsed: &winc_markdown::Markdown,
         live: Option<&crate::app::preview::markdown::LiveLeaf>,
         near: Near,
     ) {

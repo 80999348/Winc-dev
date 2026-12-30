@@ -4,7 +4,7 @@
 //! 排版用的字号，图中的距离和粗细都按字号的比例确定。
 
 use cpui_render::{Color, Rect, Stroke};
-use winc_preview::markdown::mermaid::{Arrow, Event, Head, Sequence, Side};
+use winc_markdown::mermaid::{Arrow, Event, Head, Sequence, Side};
 
 use super::super::math::polyline;
 use super::super::{Cx, Item};

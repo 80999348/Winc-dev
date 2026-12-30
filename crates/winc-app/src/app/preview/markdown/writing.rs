@@ -1,10 +1,10 @@
 //! Markdown 的写作命令：设标题、切换引用和列表、插入代码块、公式块、表格、链接和图片。
 //!
-//! 修改落在源文档上，源代码和可编辑的预览共用；文字怎样改见 `winc_preview::markdown::paragraph`。
+//! 修改落在源文档上，源代码和可编辑的预览共用；文字怎样改见 `winc_markdown::paragraph`。
 
 use std::ops::Range;
 
-use winc_preview::markdown::paragraph::{self, Kind};
+use winc_markdown::paragraph::{self, Kind};
 
 use super::*;
 use crate::app::preview::{PARAGRAPH_LOOK, line_text};
@@ -39,7 +39,7 @@ impl MarkdownPreview {
             .lines_at(start)
             .take(line - start)
             .map(std::borrow::Cow::<str>::from);
-        if markdown::enter::inside_fence(lines) {
+        if winc_markdown::enter::inside_fence(lines) {
             return true;
         }
         self.outside_fence.set(Some((doc.id, doc.revision, line)));
@@ -380,7 +380,7 @@ pub(crate) fn paragraph_lines(rope: &ropey::Rope, at: usize) -> (usize, usize) {
         while let Some(inner) = rest.strip_prefix('>') {
             rest = inner.trim_start();
         }
-        winc_preview::markdown::cells::is_delimiter(rest)
+        winc_markdown::cells::is_delimiter(rest)
     };
     match (first + 1..=last).find(|&l| delimiter(l)) {
         Some(d) if line + 1 >= d => (line, line),
@@ -396,7 +396,7 @@ impl App {
     /// 显示时有序列表从第一项的序号起依次递增，原文中的其余序号不起作用；删除、粘贴、移动
     /// 列表项之后改写原文，使原文与显示一致。哪些项要改见 `enter::renumber_from`。
     pub(in crate::app) fn renumber_markdown_lists(&mut self, revision: u64) {
-        use winc_preview::markdown::enter;
+        use winc_markdown::enter;
         if !self.markdown_keys() {
             return;
         }

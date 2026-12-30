@@ -7,7 +7,7 @@
 
 use cpui_render::{Color, Font, Frame, Rect, Stroke};
 use winc_i18n::t;
-use winc_preview::markdown::syntax::WIKI;
+use winc_markdown::syntax::WIKI;
 
 use crate::app::Hover;
 use crate::app::animation::CaretTarget;
@@ -1117,8 +1117,8 @@ const TOC_PINNED_EDGE: f32 = TOC_PINNED_LEFT + TOC_PINNED_GAP;
 const TOC_PINNED_BODY: f32 = 600.0 - 2.0 * PAD_NARROW;
 
 /// 文中是否有表格：有表格时才计算两侧留白；没有表格时排版不随留白变化，改变窗口宽度不必重排。
-fn has_tables(parsed: &winc_preview::markdown::Markdown) -> bool {
-    use winc_preview::markdown::Block;
+fn has_tables(parsed: &winc_markdown::Markdown) -> bool {
+    use winc_markdown::Block;
     fn any_table(blocks: &[Block]) -> bool {
         blocks.iter().any(|block| match block {
             Block::Table(..) => true,

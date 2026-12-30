@@ -15,7 +15,7 @@ use std::sync::{
 use winc_editor::DocumentId;
 use winc_preview::image::{self, Picture, Pixels};
 use winc_preview::svg;
-use winc_typeset::ImageSlot;
+use crate::app::preview::markdown::ImageSlot;
 
 use crate::app::plugins::code::CodeProcesses;
 use crate::app::plugins::pages::{Blob, MAX_PIXELS, MediaSource, PageTree, PluginPages};

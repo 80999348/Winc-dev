@@ -1,7 +1,7 @@
 //! 图形节点的尺寸、轮廓、绘制和连线端点。
 
 use cpui_render::{Rect, Stroke};
-use winc_preview::markdown::mermaid::Shape;
+use winc_markdown::mermaid::Shape;
 
 use super::super::Item;
 use super::super::math::polyline;

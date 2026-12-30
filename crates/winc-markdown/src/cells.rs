@@ -495,7 +495,7 @@ mod tests {
 
     #[test]
     fn alignment_preserves_a_header_of_dashes() {
-        use crate::markdown::{Align, Block, parse};
+        use crate::{Align, Block, parse};
 
         let text = "| - | - |\n|---|---|\n| a | b |";
         assert!(matches!(parse(text).blocks.first(), Some(Block::Table(..))));

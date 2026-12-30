@@ -5,7 +5,7 @@
 
 use std::ops::Range;
 
-use winc_preview::markdown::{ListItems, OrderedList, split_list_items};
+use winc_markdown::{ListItems, OrderedList, split_list_items};
 
 use super::BlockTarget;
 use super::convert::{self, Kind, ListItem, Marker};
@@ -234,7 +234,7 @@ pub(super) fn delete_item<S: super::Source + ?Sized>(
 /// 前一块，原样保留在块内，不拆开也不合并。
 pub(super) fn paste_blocks(text: &str) -> Vec<Vec<String>> {
     let text = text.replace("\r\n", "\n").replace('\r', "\n");
-    let parsed = winc_preview::markdown::parse(&text);
+    let parsed = winc_markdown::parse(&text);
     let starts: Vec<usize> = (parsed.ranges.iter())
         .filter(|range| !range.is_empty())
         .map(|range| range.start)
@@ -275,7 +275,7 @@ pub(super) fn paste_blocks(text: &str) -> Vec<Vec<String>> {
 /// （如段落后紧跟的标题）各算一块。
 pub(super) fn pasted_block_count(blocks: &[Vec<String>]) -> usize {
     let text = pasted_text(blocks, "\n");
-    let parsed = winc_preview::markdown::parse(&text);
+    let parsed = winc_markdown::parse(&text);
     parsed
         .ranges
         .iter()

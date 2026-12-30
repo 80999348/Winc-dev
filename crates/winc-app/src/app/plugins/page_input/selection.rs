@@ -416,7 +416,7 @@ mod tests {
                 text: "\u{200E}中文\u{2067}!".into(),
                 colspan: 1,
                 rowspan: 1,
-                align: winc_preview::markdown::Align::None,
+                align: winc_markdown::Align::None,
                 header: false,
             }]],
         };

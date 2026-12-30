@@ -37,6 +37,10 @@ impl Registry for Fake {
         self.value(key, name).is_some()
     }
 
+    fn get_text(&self, key: &str, name: &str) -> Option<String> {
+        self.value(key, name).map(str::to_owned)
+    }
+
     fn set_text(&mut self, key: &str, name: &str, data: &str) {
         let values = self.0.entry((false, key.to_owned())).or_default();
         values.insert(name.to_owned(), data.to_owned());
@@ -148,4 +152,38 @@ fn registering_default_apps_writes_no_default_program() {
     assert_eq!(registry.value(&files, ".txt"), Some("winc.file"));
     let command = registry.value(r"Software\Classes\winc.file\shell\open\command", "");
     assert_eq!(command, Some(r#""C:\Portable\winc.exe" "%1""#));
+}
+
+#[test]
+fn syncing_the_menu_updates_a_moved_program() {
+    let mut registry = Fake::default();
+    // 菜单没有登记时不登记。
+    assert!(!sync_menu_path(&mut registry, &menu()));
+    assert!(!menu_on(&registry));
+
+    // 登记后路径一致，不重写。
+    set_menu(&mut registry, Some(&menu()), false);
+    assert!(!sync_menu_path(&mut registry, &menu()));
+
+    // 程序移到别处：各一项的命令和图标都更新为新路径。
+    let (file, folder) = menu_labels(Locale::ZhCn);
+    let moved = Path::new(r"C:\Portable\Winc 2\winc.exe");
+    let moved_menu = Menu {
+        exe: moved,
+        file,
+        folder,
+    };
+    assert!(sync_menu_path(&mut registry, &moved_menu));
+    for class in MENU_CLASSES {
+        let key = menu_key(class);
+        assert_eq!(
+            registry.value(&format!(r"{key}\command"), ""),
+            Some(format!(r#""{}" "{}""#, moved.display(), if class == "*" { "%1" } else { "%V" })).as_deref()
+        );
+        assert_eq!(
+            registry.value(&key, "Icon"),
+            Some(format!("{},0", moved.display()).as_str())
+        );
+    }
+    assert!(!sync_menu_path(&mut registry, &moved_menu));
 }

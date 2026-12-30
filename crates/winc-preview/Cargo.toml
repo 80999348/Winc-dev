@@ -18,13 +18,15 @@ tiff.workspace = true
 roxmltree.workspace = true
 # 读 xlsx（zip 压缩包）中 deflate 压缩的文件；与工作区共用同一版本，不多出新的 crate。
 miniz_oxide.workspace = true
-pulldown-cmark.workspace = true
 zeno.workspace = true
 encoding_rs.workspace = true
 chardetng.workspace = true
 winc-backend.workspace = true
 winc-core.workspace = true
 winc-i18n.workspace = true
+winc-xml.workspace = true
+winc-color.workspace = true
+winc-markdown.workspace = true
 
 # macOS：要缩小的 JPEG 交给 ImageIO 按目标大小解码（见 src/image/imageio.rs），PDF 由 CoreGraphics
 # 渲染（见 src/pdf/mac.rs）。和渲染层 cpui-render 用的是同一版本的绑定，不多出新的 crate。

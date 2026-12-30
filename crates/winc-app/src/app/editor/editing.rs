@@ -759,7 +759,7 @@ impl App {
         }
 
         let html = if self.markdown_live() {
-            winc_preview::markdown::to_html::markdown_source_table_html(&content)
+            winc_markdown::to_html::markdown_source_table_html(&content)
                 .or_else(|| self.build_copy_html(&[range], content.len()))
         } else {
             self.build_copy_html(&[range], content.len())

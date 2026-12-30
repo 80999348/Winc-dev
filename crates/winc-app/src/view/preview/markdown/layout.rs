@@ -14,7 +14,7 @@ use super::room_below;
 /// 本帧排版的依据。
 pub(super) struct LayoutInput<'a> {
     /// 解析结果。
-    pub(super) parsed: &'a Arc<winc_preview::markdown::Markdown>,
+    pub(super) parsed: &'a Arc<winc_markdown::Markdown>,
     /// 排版条件。
     pub(super) key: Key,
     /// 解析结果的标识（`Arc` 的地址），见 [`Laid::source`]。
